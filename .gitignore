@@ -1,0 +1,32 @@
+# Secrets. .env.example is the committed template.
+.env
+.env.*
+!.env.example
+
+# Project-local uv 0.13.17, its cache, and the Python 3.14.11 it installs.
+# These stay out of the shared uv at ~/.local so Compliance Copilot is untouched.
+.tools/
+
+# Virtual environment
+.venv/
+
+# Real patient data and run traces. Never commit these.
+data/
+traces/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Test and tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+.DS_Store
+
+/docs

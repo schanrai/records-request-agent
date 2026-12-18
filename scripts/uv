@@ -1,0 +1,31 @@
+#!/bin/sh
+# Run the project-local uv 0.13.17. Never the uv on PATH.
+# Python, cache, and uv tools stay under this repo's .tools/.
+
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+UV_BIN="$ROOT/.tools/uv/uv"
+
+if [ ! -x "$UV_BIN" ]; then
+  echo "Project uv is missing. From the repo root, run: scripts/bootstrap.sh" >&2
+  exit 1
+fi
+
+version=$("$UV_BIN" --version)
+case "$version" in
+  "uv 0.13.17 "*) ;;
+  *)
+    echo "Refusing to run: this project requires uv 0.13.17, found: $version" >&2
+    exit 1
+    ;;
+esac
+
+mkdir -p "$ROOT/.tools/python" "$ROOT/.tools/uv-cache" "$ROOT/.tools/uv-tools/bin"
+export UV_PYTHON_INSTALL_DIR="$ROOT/.tools/python"
+export UV_CACHE_DIR="$ROOT/.tools/uv-cache"
+export UV_TOOL_DIR="$ROOT/.tools/uv-tools"
+export UV_TOOL_BIN_DIR="$ROOT/.tools/uv-tools/bin"
+export UV_PYTHON_PREFERENCE="${UV_PYTHON_PREFERENCE:-only-managed}"
+
+exec "$UV_BIN" "$@"

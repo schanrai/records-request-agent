@@ -1,0 +1,3 @@
+# One object per clause, validated by records_agent.rules.models.RuleRow.
+# Leave this list empty until a clause has been checked against eCFR or the Federal Register.
+[]
