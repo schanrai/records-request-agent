@@ -1,3 +1,6 @@
 # One object per clause, validated by records_agent.rules.models.RuleRow.
+# Each row needs effective_date (when the source text takes effect) and
+# compliance_date (the first day a draft may cite the row). A superseded
+# row also sets citable_until, the last day a draft may cite it.
 # Leave this list empty until a clause has been checked against eCFR or the Federal Register.
 []

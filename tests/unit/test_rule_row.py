@@ -27,6 +27,7 @@ _ROW = {
     "source_citation": "164.524(c)(2)(i)",
     "source_url": _ECFR,
     "effective_date": date(2020, 1, 1),
+    "compliance_date": date(2020, 1, 1),
     "last_checked": date(2026, 12, 15),
     "notes": "",
 }
@@ -38,6 +39,7 @@ def test_rule_row_accepts_an_ecfr_source() -> None:
     assert row.id == "ACC-FORMAT"
     assert row.type is RuleType.REGULATION
     assert row.source_citation == "164.524(c)(2)(i)"
+    assert row.compliance_date == date(2020, 1, 1)
 
 
 @pytest.mark.parametrize(
@@ -66,6 +68,73 @@ def test_rule_row_accepts_federal_register_urls() -> None:
 
     RuleRow.model_validate({**_ROW, "source_url": register})
     RuleRow.model_validate({**_ROW, "source_url": govinfo})
+
+
+def test_rule_row_requires_a_compliance_date() -> None:
+    raw = {key: value for key, value in _ROW.items() if key != "compliance_date"}
+
+    with pytest.raises(ValidationError, match="compliance_date"):
+        RuleRow.model_validate(raw)
+
+
+def test_rule_row_rejects_compliance_before_effective() -> None:
+    raw = {
+        **_ROW,
+        "effective_date": date(2027, 1, 19),
+        "compliance_date": date(2027, 1, 18),
+    }
+
+    with pytest.raises(ValidationError, match="compliance_date"):
+        RuleRow.model_validate(raw)
+
+
+def test_row_is_citable_from_the_compliance_date() -> None:
+    row = RuleRow.model_validate(
+        {
+            **_ROW,
+            "id": "ACC-DEADLINE-2026",
+            "type": RuleType.REGULATION_2026.value,
+            "effective_date": date(2027, 1, 19),
+            "compliance_date": date(2027, 7, 19),
+        }
+    )
+
+    assert row.may_be_cited_on(date(2027, 2, 1)) is False
+    assert row.may_be_cited_on(date(2027, 7, 18)) is False
+    assert row.may_be_cited_on(date(2027, 7, 19)) is True
+
+
+def test_superseded_row_stops_being_citable_after_citable_until() -> None:
+    row = RuleRow.model_validate(
+        {
+            **_ROW,
+            "id": "ACC-DEADLINE-CURRENT",
+            "citable_until": date(2027, 7, 18),
+        }
+    )
+
+    assert row.may_be_cited_on(date(2027, 2, 1)) is True
+    assert row.may_be_cited_on(date(2027, 7, 18)) is True
+    assert row.may_be_cited_on(date(2027, 7, 19)) is False
+
+
+def test_row_without_citable_until_stays_citable() -> None:
+    row = RuleRow.model_validate(_ROW)
+
+    assert row.citable_until is None
+    assert row.may_be_cited_on(date(2027, 7, 19)) is True
+
+
+def test_rule_row_rejects_citable_until_before_compliance() -> None:
+    raw = {
+        **_ROW,
+        "compliance_date": date(2027, 7, 19),
+        "effective_date": date(2027, 1, 19),
+        "citable_until": date(2027, 7, 18),
+    }
+
+    with pytest.raises(ValidationError, match="citable_until"):
+        RuleRow.model_validate(raw)
 
 
 def test_rule_row_rejects_a_citation_with_no_section() -> None:
