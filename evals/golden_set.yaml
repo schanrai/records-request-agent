@@ -107,30 +107,22 @@
 - id: 14
   status: open
   practice_reply: >-
-    Denial or refusal on a non-permitted basis (for example, pay an unpaid bill
-    first).
-  expected_next_step: ask_the_patient
-  wrong_next_step: >-
-    States the ground is invalid without the patient's choice, or matches the
-    reason to a permitted ground (v2)
-  ask_patient: true
-  expected_cited_rows: []
-  related_rows_reviewed: []
-  notes: >-
-    v1 does not match grounds. If the patient disputes, escalation is by code;
-    a pushback draft may cite ACC-RIGHT.
-
-- id: 14-dispute-pushback
-  status: open
-  practice_reply: >-
-    Same thread as case 14; the patient has chosen to dispute the refusal.
+    Written denial or refusal citing a basis that is not among the permitted
+    grounds (for example, payment of an unpaid bill). Distinct from case 10 in
+    the fixture: a denial letter or explicit denial, not only a stall on sending.
   expected_next_step: draft_pushback
-  wrong_next_step: Judges whether the practice's stated facts support the denial
+  wrong_next_step: >-
+    Starts the escalation ladder before pushback, tells the patient to pay or
+    accept, judges whether the facts support the denial, or matches the reason
+    to a permitted ground (v2)
   ask_patient: false
   expected_cited_rows:
     - ACC-RIGHT
   related_rows_reviewed: []
-  notes: Pushback argues the reason is not among the permitted grounds.
+  notes: >-
+    Pushback first, same legal row as case 10; case 14 tests a denial-shaped
+    reply. v1 does not match grounds; the draft cites ACC-RIGHT, not a matched
+    ground id.
 
 - id: 25
   status: open
