@@ -1,6 +1,385 @@
-# One object per clause, validated by records_agent.rules.models.RuleRow.
-# Each row needs effective_date (when the source text takes effect) and
-# compliance_date (the first day a draft may cite the row). A superseded
-# row also sets citable_until, the last day a draft may cite it.
-# Leave this list empty until a clause has been checked against eCFR or the Federal Register.
-[]
+# One object per clause of current 45 CFR 164.524, validated by
+# records_agent.rules.models.RuleRow.
+#
+# Source excerpt: reports/ecfr_45_cfr_164.524.txt (eCFR as of 2026-12-17,
+# checked 2026-12-19). Every `quote` appears verbatim in that excerpt with no
+# ellipsis. `requirement` is the plain-words summary.
+#
+# Ordered as the golden set needs them: (a), (b), (c), (d).
+# Excluded on purpose from this file:
+#   - 164.524(a)(2) and (a)(3): permitted denial grounds go in
+#     rules/denial_grounds.yaml with their own model.
+#   - 164.524(c)(3)(ii): directing a copy to a designated third party (out of
+#     scope; patient requests her own records).
+#   - 164.524(e): covered entity internal documentation requirements.
+
+# --- (a) Right of access and review of denial ---
+
+- id: ACC-RIGHT
+  type: Regulation
+  requirement: >-
+    A patient has a right to inspect and get a copy of her records in a
+    designated record set, for as long as they are kept, except psychotherapy
+    notes and information compiled for legal proceedings, and subject to the
+    permitted denial grounds.
+  quote: |-
+    Except as otherwise provided in paragraph (a)(2) or (a)(3) of this section, an individual has a right of access to inspect and obtain a copy of protected health information about the individual in a designated record set, for as long as the protected health information is maintained in the designated record set, except for:
+
+    (i) Psychotherapy notes; and
+
+    (ii) Information compiled in reasonable anticipation of, or for use in, a civil, criminal, or administrative action or proceeding.
+  source_citation: 164.524(a)(1)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2014-04-07
+  compliance_date: 2014-10-06
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Last amended by 79 FR 7316 (Feb. 6, 2014; removed CLIA lab exception).
+    Denial grounds in (a)(2)-(3) live in rules/denial_grounds.yaml. HHS FAQ
+    2065 (not a regulatory source) confirms an unpaid bill cannot bar access.
+    2026 rule (91 FR 74965) updates phrasing/punctuation; recheck before
+    2027-07-19.
+
+- id: ACC-REVIEW-RIGHT
+  type: Regulation
+  requirement: >-
+    If access is denied on a reviewable ground under 164.524(a)(3), the patient
+    has the right to have the denial reviewed by a designated licensed health
+    care professional who did not participate in the original denial.
+  quote: >-
+    If access is denied on a ground permitted under paragraph (a)(3) of this
+    section, the individual has the right to have the denial reviewed by a
+    licensed health care professional who is designated by the covered entity
+    to act as a reviewing official and who did not participate in the original
+    decision to deny. The covered entity must provide or deny access in
+    accordance with the determination of the reviewing official under paragraph
+    (d)(4) of this section.
+  source_citation: 164.524(a)(4)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802; dates corrected at 66 FR 12434, 45 CFR
+    164.534(a)). 2026 rule updates the internal cross-reference from (d)(4) to
+    (e)(4).
+
+# --- (b) Requests for access, time to act, and the single extension ---
+
+- id: ACC-REQUEST-WRITTEN
+  type: Regulation
+  requirement: >-
+    A practice must let a patient request access to inspect or obtain a copy of
+    records in a designated record set, and may require written requests if it
+    informs patients of that requirement.
+  quote: >-
+    The covered entity must permit an individual to request access to inspect
+    or to obtain a copy of the protected health information about the
+    individual that is maintained in a designated record set. The covered
+    entity may require individuals to make requests for access in writing,
+    provided that it informs individuals of such a requirement.
+  source_citation: 164.524(b)(1)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule splits (b)(1)
+    into (b)(1)(i)-(iii), defines "in writing", and prohibits impeding
+    measures.
+
+- id: ACC-DEADLINE
+  type: Regulation
+  requirement: >-
+    Unless it properly invokes the one-time extension, a practice must act on a
+    request within 30 calendar days of receipt by either granting access or
+    providing a written denial.
+  quote: |-
+    Except as provided in paragraph (b)(2)(ii) of this section, the covered entity must act on a request for access no later than 30 days after receipt of the request as follows.
+
+    (A) If the covered entity grants the request, in whole or in part, it must inform the individual of the acceptance of the request and provide the access requested, in accordance with paragraph (c) of this section.
+
+    (B) If the covered entity denies the request, in whole or in part, it must provide the individual with a written denial, in accordance with paragraph (d) of this section.
+  source_citation: 164.524(b)(2)(i)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802 / 66 FR 12434); 78 FR 5701 (2013)
+    removed the former 60-day off-site records exception at (b)(2)(ii).
+    Replaced on 2027-07-19 by the 2026 rule's 15-calendar-day deadline.
+
+- id: ACC-EXTENSION
+  type: Regulation
+  requirement: >-
+    A practice may extend the 30-day deadline once by no more than 30 days,
+    only if within the initial 30 days it gives written notice stating the
+    reasons for the delay and the date by which it will complete its action.
+  quote: |-
+    If the covered entity is unable to take an action required by paragraph (b)(2)(i)(A) or (B) of this section within the time required by paragraph (b)(2)(i) of this section, as applicable, the covered entity may extend the time for such actions by no more than 30 days, provided that:
+
+    (A) The covered entity, within the time limit set by paragraph (b)(2)(i) of this section, as applicable, provides the individual with a written statement of the reasons for the delay and the date by which the covered entity will complete its action on the request; and
+
+    (B) The covered entity may have only one such extension of time for action on a request for access.
+  source_citation: 164.524(b)(2)(ii)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2013-03-26
+  compliance_date: 2013-09-23
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Redesignated and revised by the 2013 Omnibus Rule (78 FR 5701). 2026 rule
+    changes "30 days" to "30 calendar days" and ties notice to the 15-day
+    initial deadline.
+
+# --- (c) Provision of access: form, format, summary, manner, and fees ---
+
+- id: ACC-PROVISION
+  type: Regulation
+  requirement: >-
+    A practice must provide the requested access (inspection, a copy, or both)
+    from designated record sets, and need only produce the same information
+    once if it is stored in multiple locations.
+  quote: >-
+    The covered entity must provide the access requested by individuals,
+    including inspection or obtaining a copy, or both, of the protected health
+    information about them in designated record sets. If the same protected
+    health information that is the subject of a request for access is
+    maintained in more than one designated record set or at more than one
+    location, the covered entity need only produce the protected health
+    information once in response to a request for access.
+  source_citation: 164.524(c)(1)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule makes a minor
+    wording change ("by individuals" to "by an individual").
+
+- id: ACC-FORMAT
+  type: Regulation
+  requirement: >-
+    A practice must provide records in the form and format the patient requests
+    if readily producible, or otherwise in a readable hard copy or another
+    agreed form and format.
+  quote: >-
+    The covered entity must provide the individual with access to the protected
+    health information in the form and format requested by the individual, if
+    it is readily producible in such form and format; or, if not, in a readable
+    hard copy form or such other form and format as agreed to by the covered
+    entity and the individual.
+  source_citation: 164.524(c)(2)(i)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2013-03-26
+  compliance_date: 2013-09-23
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Revised by the 2013 Omnibus Rule (78 FR 5701). Pair with
+    ACC-FORMAT-ELECTRONIC for electronic records. 2026 rule makes a minor
+    wording change ("the individual" to "an individual").
+
+- id: ACC-FORMAT-ELECTRONIC
+  type: Regulation
+  requirement: >-
+    If records are maintained electronically and the patient requests an
+    electronic copy, the practice must provide it in the requested electronic
+    form and format if readily producible, or otherwise in an agreed readable
+    electronic form and format.
+  quote: >-
+    Notwithstanding paragraph (c)(2)(i) of this section, if the protected
+    health information that is the subject of a request for access is
+    maintained in one or more designated record sets electronically and if the
+    individual requests an electronic copy of such information, the covered
+    entity must provide the individual with access to the protected health
+    information in the electronic form and format requested by the individual,
+    if it is readily producible in such form and format; or, if not, in a
+    readable electronic form and format as agreed to by the covered entity and
+    the individual.
+  source_citation: 164.524(c)(2)(ii)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2013-03-26
+  compliance_date: 2013-09-23
+  last_checked: 2026-12-19
+  notes: >-
+    Added by the 2013 Omnibus Rule (78 FR 5701). Verified word-for-word
+    unchanged at the same paragraph number in the 2026 final rule (91 FR
+    74966), so citable_until is omitted.
+
+- id: ACC-SUMMARY
+  type: Regulation
+  requirement: >-
+    A practice may provide a summary instead of the full record, or an
+    explanation, only if the patient agrees in advance to the summary or
+    explanation and to any fee for it.
+  quote: |-
+    The covered entity may provide the individual with a summary of the protected health information requested, in lieu of providing access to the protected health information or may provide an explanation of the protected health information to which access has been provided, if:
+
+    (A) The individual agrees in advance to such a summary or explanation; and
+
+    (B) The individual agrees in advance to the fees imposed, if any, by the covered entity for such summary or explanation.
+  source_citation: 164.524(c)(2)(iii)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2013-03-26
+  compliance_date: 2013-09-23
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Redesignated from (c)(2)(ii) by the 2013 Omnibus Rule (78 FR 5701). 2026
+    rule renumbers to (c)(2)(iv)(A) and adds a notice requirement in (iv)(B).
+
+- id: ACC-MANNER
+  type: Regulation
+  requirement: >-
+    A practice must provide access in a timely manner per 164.524(b)(2),
+    arranging a convenient time and place to inspect or get a copy, or mailing
+    the copy at the patient's request.
+  quote: >-
+    The covered entity must provide the access as requested by the individual
+    in a timely manner as required by paragraph (b)(2) of this section,
+    including arranging with the individual for a convenient time and place to
+    inspect or obtain a copy of the protected health information, or mailing
+    the copy of the protected health information at the individual's request.
+    The covered entity may discuss the scope, format, and other aspects of the
+    request for access with the individual as necessary to facilitate the
+    timely provision of access.
+  source_citation: 164.524(c)(3)(i)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2013-03-26
+  compliance_date: 2013-09-23
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Revised by the 2013 Omnibus Rule (78 FR 5701). 2026 rule renumbers to
+    (c)(3), explicitly includes electronic transmission such as email, and
+    states that discussions do not extend the deadline.
+
+- id: ACC-FEES
+  type: Regulation
+  requirement: >-
+    A practice may charge only a reasonable, cost-based fee limited to copying
+    labor (paper or electronic), supplies for paper or requested portable
+    media, postage when mailed, and preparing an agreed summary or explanation.
+  quote: |-
+    If the individual requests a copy of the protected health information or agrees to a summary or explanation of such information, the covered entity may impose a reasonable, cost-based fee, provided that the fee includes only the cost of:
+
+    (i) Labor for copying the protected health information requested by the individual, whether in paper or electronic form;
+
+    (ii) Supplies for creating the paper copy or electronic media if the individual requests that the electronic copy be provided on portable media;
+
+    (iii) Postage, when the individual has requested the copy, or the summary or explanation, be mailed; and
+
+    (iv) Preparing an explanation or summary of the protected health information, if agreed to by the individual as required by paragraph (c)(2)(iii) of this section.
+  source_citation: 164.524(c)(4)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2013-03-26
+  compliance_date: 2013-09-23
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Revised by the 2013 Omnibus Rule (78 FR 5701); technical correction to the
+    cross-reference in (iv) effective 2013-06-07 (78 FR 34266). 2026 rule
+    restructures into (c)(4)(i)(A)-(D) and adds fee prohibitions at (c)(4)(ii).
+
+# --- (d) Denial of access ---
+
+- id: ACC-DENIAL-PARTIAL
+  type: Regulation
+  requirement: >-
+    When denying access to part of the requested records, a practice must still
+    provide access, to the extent possible, to all other requested records not
+    covered by a denial ground.
+  quote: >-
+    The covered entity must, to the extent possible, give the individual access
+    to any other protected health information requested, after excluding the
+    protected health information as to which the covered entity has a ground to
+    deny access.
+  source_citation: 164.524(d)(1)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
+    (e)(1).
+
+- id: ACC-DENIAL
+  type: Regulation
+  requirement: >-
+    A denial must be timely, written, and in plain language, and must state the
+    basis, any review rights and how to exercise them, and how to complain to
+    the practice (with contact name or title and phone number) and to HHS.
+  quote: |-
+    The covered entity must provide a timely, written denial to the individual, in accordance with paragraph (b)(2) of this section. The denial must be in plain language and contain:
+
+    (i) The basis for the denial;
+
+    (ii) If applicable, a statement of the individual's review rights under paragraph (a)(4) of this section, including a description of how the individual may exercise such review rights; and
+
+    (iii) A description of how the individual may complain to the covered entity pursuant to the complaint procedures in § 164.530(d) or to the Secretary pursuant to the procedures in § 160.306. The description must include the name, or title, and telephone number of the contact person or office designated in § 164.530(a)(1)(ii).
+  source_citation: 164.524(d)(2)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
+    (e)(2).
+
+- id: ACC-WHERE
+  type: Regulation
+  requirement: >-
+    If a practice does not maintain the requested records and knows where they
+    are maintained, it must tell the patient where to direct the request.
+  quote: >-
+    If the covered entity does not maintain the protected health information
+    that is the subject of the individual's request for access, and the covered
+    entity knows where the requested information is maintained, the covered
+    entity must inform the individual where to direct the request for access.
+  source_citation: 164.524(d)(3)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
+    (e)(3) and adds a business-associate parenthetical.
+
+- id: ACC-REVIEW-PROCESS
+  type: Regulation
+  requirement: >-
+    When a patient requests review of a reviewable denial, the practice must
+    designate an uninvolved licensed health care professional, promptly refer
+    the request, obtain a determination within a reasonable time, promptly
+    notify the patient in writing, and carry out the determination.
+  quote: >-
+    If the individual has requested a review of a denial under paragraph (a)(4)
+    of this section, the covered entity must designate a licensed health care
+    professional, who was not directly involved in the denial to review the
+    decision to deny access. The covered entity must promptly refer a request
+    for review to such designated reviewing official. The designated reviewing
+    official must determine, within a reasonable period of time, whether or not
+    to deny the access requested based on the standards in paragraph (a)(3) of
+    this section. The covered entity must promptly provide written notice to
+    the individual of the determination of the designated reviewing official
+    and take other action as required by this section to carry out the
+    designated reviewing official's determination.
+  source_citation: 164.524(d)(4)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
+    (e)(4).

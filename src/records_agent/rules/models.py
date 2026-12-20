@@ -1,7 +1,8 @@
 """One row of the HIPAA access rule table.
 
-Legal wording lives in these rows. Later code inserts a row's requirement
-and citation. The model never writes either.
+Legal wording lives in these rows. Later code inserts a row's quote,
+citation and link. The model never writes any of them. `requirement` is a
+plain-words summary used to choose a row; `quote` is the exact source text.
 
 `type` uses the labels in the PRD access-requirements table. `effective_date`
 is the date the source text takes effect. `compliance_date` is the first day
@@ -79,6 +80,7 @@ class RuleRow(ImmutableModel):
     id: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")]
     type: RuleType
     requirement: NonBlankStr
+    quote: NonBlankStr
     source_citation: Citation
     source_url: OfficialSourceUrl
     effective_date: date

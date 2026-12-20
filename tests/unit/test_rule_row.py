@@ -24,6 +24,7 @@ _ROW = {
     "id": "ACC-FORMAT",
     "type": RuleType.REGULATION.value,
     "requirement": "Fixture requirement text.",
+    "quote": "Fixture quote text.",
     "source_citation": "164.524(c)(2)(i)",
     "source_url": _ECFR,
     "effective_date": date(2020, 1, 1),
@@ -68,6 +69,16 @@ def test_rule_row_accepts_federal_register_urls() -> None:
 
     RuleRow.model_validate({**_ROW, "source_url": register})
     RuleRow.model_validate({**_ROW, "source_url": govinfo})
+
+
+@pytest.mark.parametrize("quote", [None, "", "   "])
+def test_rule_row_requires_a_quote(quote: str | None) -> None:
+    raw = {key: value for key, value in _ROW.items() if key != "quote"}
+    if quote is not None:
+        raw["quote"] = quote
+
+    with pytest.raises(ValidationError, match="quote"):
+        RuleRow.model_validate(raw)
 
 
 def test_rule_row_requires_a_compliance_date() -> None:
@@ -149,10 +160,64 @@ def test_rule_row_cannot_skip_validation() -> None:
         RuleRow.model_construct(None)  # type: ignore[call-arg]
 
 
-def test_empty_rule_file_loads_no_rows() -> None:
-    path = Path(__file__).parents[2] / "rules" / "hipaa_access.yaml"
+def test_empty_rule_file_loads_no_rows(tmp_path: Path) -> None:
+    path = tmp_path / "empty.yaml"
+    path.write_text("# empty\n[]\n", encoding="utf-8")
 
     assert load_rule_rows(path) == ()
+
+
+def test_hipaa_access_table_loads_all_current_clauses() -> None:
+    repo = Path(__file__).parents[2]
+    rows = load_rule_rows(repo / "rules" / "hipaa_access.yaml")
+    ids = [row.id for row in rows]
+
+    expected = [
+        "ACC-RIGHT",
+        "ACC-REVIEW-RIGHT",
+        "ACC-REQUEST-WRITTEN",
+        "ACC-DEADLINE",
+        "ACC-EXTENSION",
+        "ACC-PROVISION",
+        "ACC-FORMAT",
+        "ACC-FORMAT-ELECTRONIC",
+        "ACC-SUMMARY",
+        "ACC-MANNER",
+        "ACC-FEES",
+        "ACC-DENIAL-PARTIAL",
+        "ACC-DENIAL",
+        "ACC-WHERE",
+        "ACC-REVIEW-PROCESS",
+    ]
+    assert ids == expected
+    assert len(set(ids)) == len(ids)
+
+
+def test_every_hipaa_access_quote_is_verbatim_in_ecfr_excerpt() -> None:
+    repo = Path(__file__).parents[2]
+    rows = load_rule_rows(repo / "rules" / "hipaa_access.yaml")
+    excerpt = (repo / "reports" / "ecfr_45_cfr_164.524.txt").read_text(
+        encoding="utf-8"
+    )
+    _, source_text = excerpt.split("----- source text -----", maxsplit=1)
+
+    assert rows, "rule table must not be empty"
+    for row in rows:
+        assert "..." not in row.quote, f"{row.id} quote contains an ellipsis"
+        assert "\u2026" not in row.quote, f"{row.id} quote contains an ellipsis"
+        assert row.quote in source_text, (
+            f"{row.id} quote is missing from reports/ecfr_45_cfr_164.524.txt"
+        )
+
+
+def test_current_deadline_row_stops_being_citable_on_2026_compliance_date() -> None:
+    repo = Path(__file__).parents[2]
+    rows = {row.id: row for row in load_rule_rows(repo / "rules" / "hipaa_access.yaml")}
+    deadline = rows["ACC-DEADLINE"]
+
+    assert deadline.may_be_cited_on(date(2027, 2, 1)) is True
+    assert deadline.may_be_cited_on(date(2027, 7, 18)) is True
+    assert deadline.may_be_cited_on(date(2027, 7, 19)) is False
 
 
 def test_invalid_row_in_a_file_names_the_index(tmp_path: Path) -> None:
