@@ -1,6 +1,6 @@
 """Read a rule-table YAML file into validated rows.
 
-The file is a YAML list. An empty list, or a file with only comments, is a
+Each file is a YAML list. An empty list, or a file with only comments, is a
 table that has not been filled in yet.
 """
 
@@ -10,15 +10,38 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from records_agent.exceptions import RuleTableError
-from records_agent.rules.models import RuleRow
+from records_agent.rules.models import DenialGround, RuleRow
+from records_agent.rules.wording import check_ground_ids, check_related_row_ids
 
 
 def load_rule_rows(path: Path) -> tuple[RuleRow, ...]:
-    """Load every row in `path`. Raises RuleTableError if the file is unusable."""
+    """Load every rule row in `path`. Raises RuleTableError if unusable."""
 
+    return _load(path, RuleRow)
+
+
+def load_denial_grounds(path: Path) -> tuple[DenialGround, ...]:
+    """Load every denial ground in `path`. Raises RuleTableError if unusable."""
+
+    return _load(path, DenialGround)
+
+
+def load_rule_tables(
+    rows_path: Path, grounds_path: Path
+) -> tuple[tuple[RuleRow, ...], tuple[DenialGround, ...]]:
+    """Load both tables and refuse unknown ground ids or related rows."""
+
+    rows = load_rule_rows(rows_path)
+    grounds = load_denial_grounds(grounds_path)
+    check_ground_ids(rows, grounds)
+    check_related_row_ids(rows)
+    return rows, grounds
+
+
+def _load[RowT: BaseModel](path: Path, model: type[RowT]) -> tuple[RowT, ...]:
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as exc:
@@ -32,14 +55,14 @@ def load_rule_rows(path: Path) -> tuple[RuleRow, ...]:
     if raw is None:
         raw = []
     if not isinstance(raw, list):
-        raise RuleTableError(f"{path} must be a YAML list of rule rows")
+        raise RuleTableError(f"{path} must be a YAML list of rows")
 
-    rows: list[RuleRow] = []
+    rows: list[RowT] = []
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise RuleTableError(f"{path} row {index} must be a mapping")
         try:
-            rows.append(RuleRow.model_validate(item))
+            rows.append(model.model_validate(item))
         except ValidationError as exc:
             raise RuleTableError(f"{path} row {index} is invalid: {exc}") from exc
     return tuple(rows)

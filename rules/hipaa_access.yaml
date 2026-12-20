@@ -3,11 +3,19 @@
 #
 # Source excerpt: reports/ecfr_45_cfr_164.524.txt (eCFR as of 2026-12-17,
 # checked 2026-12-19). Every `quote` appears verbatim in that excerpt with no
-# ellipsis. `requirement` is the plain-words summary.
+# ellipsis; it is not emailed. `requirement` is the text emails carry: plain
+# words, every limit the clause sets, no cross-references.
+#
+# `grounds_listed` (default none) names, by id, the denial grounds from
+# rules/denial_grounds.yaml that code lists as bullets after the requirement,
+# in the order given.
+#
+# `related_rows` (default none) names, by id, rule rows this clause refers to.
+# The model sees them beside this row and decides whether to cite them too.
 #
 # Ordered as the golden set needs them: (a), (b), (c), (d).
 # Excluded on purpose from this file:
-#   - 164.524(a)(2) and (a)(3): permitted denial grounds go in
+#   - 164.524(a)(2) and (a)(3): permitted denial grounds live in
 #     rules/denial_grounds.yaml with their own model.
 #   - 164.524(c)(3)(ii): directing a copy to a designated third party (out of
 #     scope; patient requests her own records).
@@ -18,10 +26,18 @@
 - id: ACC-RIGHT
   type: Regulation
   requirement: >-
-    A patient has a right to inspect and get a copy of her records in a
-    designated record set, for as long as they are kept, except psychotherapy
-    notes and information compiled for legal proceedings, and subject to the
-    permitted denial grounds.
+    A patient has a right to inspect and get a copy of their records in a
+    practice's designated record set, for as long as the practice keeps them
+    there. A practice may deny access only in these circumstances:
+  grounds_listed:
+    - GRD-EXCEPTED
+    - GRD-INMATE
+    - GRD-RESEARCH
+    - GRD-PRIVACY-ACT
+    - GRD-CONFIDENTIAL-SOURCE
+    - GRD-ENDANGER
+    - GRD-OTHER-PERSON
+    - GRD-REPRESENTATIVE
   quote: |-
     Except as otherwise provided in paragraph (a)(2) or (a)(3) of this section, an individual has a right of access to inspect and obtain a copy of protected health information about the individual in a designated record set, for as long as the protected health information is maintained in the designated record set, except for:
 
@@ -36,7 +52,8 @@
   last_checked: 2026-12-19
   notes: >-
     Last amended by 79 FR 7316 (Feb. 6, 2014; removed CLIA lab exception).
-    Denial grounds in (a)(2)-(3) live in rules/denial_grounds.yaml. HHS FAQ
+    Denial grounds in (a)(2)-(3) live in rules/denial_grounds.yaml; code lists
+    all eight after this requirement. HHS FAQ
     2065 (not a regulatory source) confirms an unpaid bill cannot bar access.
     2026 rule (91 FR 74965) updates phrasing/punctuation; recheck before
     2027-07-19.
@@ -44,9 +61,13 @@
 - id: ACC-REVIEW-RIGHT
   type: Regulation
   requirement: >-
-    If access is denied on a reviewable ground under 164.524(a)(3), the patient
-    has the right to have the denial reviewed by a designated licensed health
-    care professional who did not participate in the original denial.
+    If a practice denies access on one of the grounds that allow review, the
+    patient has a right to have the denial reviewed by a licensed health care
+    professional whom the practice designates and who took no part in the
+    original decision. The practice must then provide or deny access as that
+    reviewer decides.
+  related_rows:
+    - ACC-REVIEW-PROCESS
   quote: >-
     If access is denied on a ground permitted under paragraph (a)(3) of this
     section, the individual has the right to have the denial reviewed by a
@@ -64,16 +85,18 @@
   notes: >-
     Original Privacy Rule (65 FR 82802; dates corrected at 66 FR 12434, 45 CFR
     164.534(a)). 2026 rule updates the internal cross-reference from (d)(4) to
-    (e)(4).
+    (e)(4). The quote's reference to the reviewer's determination under
+    (d)(4) is ACC-REVIEW-PROCESS; the model decides whether a draft cites it
+    too.
 
 # --- (b) Requests for access, time to act, and the single extension ---
 
 - id: ACC-REQUEST-WRITTEN
   type: Regulation
   requirement: >-
-    A practice must let a patient request access to inspect or obtain a copy of
-    records in a designated record set, and may require written requests if it
-    informs patients of that requirement.
+    A practice must let a patient ask to inspect or get a copy of their records
+    in its designated record set. It may require the request to be in writing,
+    but only if it has told patients about that requirement.
   quote: >-
     The covered entity must permit an individual to request access to inspect
     or to obtain a copy of the protected health information about the
@@ -94,9 +117,10 @@
 - id: ACC-DEADLINE
   type: Regulation
   requirement: >-
-    Unless it properly invokes the one-time extension, a practice must act on a
-    request within 30 calendar days of receipt by either granting access or
-    providing a written denial.
+    A practice must act on a request no later than 30 days after it receives
+    it, unless it takes the one-time extension. To act, it must either tell the
+    patient it accepts the request and provide the access, or send them a
+    written denial. Either can apply to all or part of the request.
   quote: |-
     Except as provided in paragraph (b)(2)(ii) of this section, the covered entity must act on a request for access no later than 30 days after receipt of the request as follows.
 
@@ -117,9 +141,10 @@
 - id: ACC-EXTENSION
   type: Regulation
   requirement: >-
-    A practice may extend the 30-day deadline once by no more than 30 days,
-    only if within the initial 30 days it gives written notice stating the
-    reasons for the delay and the date by which it will complete its action.
+    If a practice can't act within the 30 days, it may extend the deadline
+    once, by no more than 30 days. Before the first 30 days end, it must tell
+    the patient in writing why it is delayed and the date by which it will act.
+    It may not extend a second time.
   quote: |-
     If the covered entity is unable to take an action required by paragraph (b)(2)(i)(A) or (B) of this section within the time required by paragraph (b)(2)(i) of this section, as applicable, the covered entity may extend the time for such actions by no more than 30 days, provided that:
 
@@ -142,9 +167,10 @@
 - id: ACC-PROVISION
   type: Regulation
   requirement: >-
-    A practice must provide the requested access (inspection, a copy, or both)
-    from designated record sets, and need only produce the same information
-    once if it is stored in multiple locations.
+    A practice must provide the access the patient asks for to their records in
+    its designated record sets: inspecting them, getting a copy, or both. If the
+    same records are kept in more than one record set or location, it only has
+    to produce them once.
   quote: >-
     The covered entity must provide the access requested by individuals,
     including inspection or obtaining a copy, or both, of the protected health
@@ -166,9 +192,10 @@
 - id: ACC-FORMAT
   type: Regulation
   requirement: >-
-    A practice must provide records in the form and format the patient requests
-    if readily producible, or otherwise in a readable hard copy or another
-    agreed form and format.
+    A practice must provide the records in the form and format the patient
+    asks for, if it can readily produce them that way. If it can't, it must
+    provide a readable paper copy, or another form and format that the practice
+    and the patient agree on.
   quote: >-
     The covered entity must provide the individual with access to the protected
     health information in the form and format requested by the individual, if
@@ -189,10 +216,11 @@
 - id: ACC-FORMAT-ELECTRONIC
   type: Regulation
   requirement: >-
-    If records are maintained electronically and the patient requests an
-    electronic copy, the practice must provide it in the requested electronic
-    form and format if readily producible, or otherwise in an agreed readable
-    electronic form and format.
+    If a practice keeps the records electronically and the patient asks for an
+    electronic copy, it must provide one in the electronic form and format they
+    ask for, if it can readily produce it. If it can't, it must provide a
+    readable electronic copy in a form and format they agree on. For these
+    records, a paper copy is not the fallback.
   quote: >-
     Notwithstanding paragraph (c)(2)(i) of this section, if the protected
     health information that is the subject of a request for access is
@@ -216,9 +244,9 @@
 - id: ACC-SUMMARY
   type: Regulation
   requirement: >-
-    A practice may provide a summary instead of the full record, or an
-    explanation, only if the patient agrees in advance to the summary or
-    explanation and to any fee for it.
+    A practice may give the patient a summary instead of their records, or an
+    explanation of records it has provided, only if they agree in advance both
+    to the summary or explanation and to any fee for it.
   quote: |-
     The covered entity may provide the individual with a summary of the protected health information requested, in lieu of providing access to the protected health information or may provide an explanation of the protected health information to which access has been provided, if:
 
@@ -238,9 +266,11 @@
 - id: ACC-MANNER
   type: Regulation
   requirement: >-
-    A practice must provide access in a timely manner per 164.524(b)(2),
-    arranging a convenient time and place to inspect or get a copy, or mailing
-    the copy at the patient's request.
+    A practice must provide access as the patient asked, within the deadline.
+    That includes arranging a convenient time and place for them to inspect the
+    records or collect a copy, or mailing the copy if they ask. It may discuss
+    the scope and format of the request with them, as needed to provide access
+    on time.
   quote: >-
     The covered entity must provide the access as requested by the individual
     in a timely manner as required by paragraph (b)(2) of this section,
@@ -264,9 +294,12 @@
 - id: ACC-FEES
   type: Regulation
   requirement: >-
-    A practice may charge only a reasonable, cost-based fee limited to copying
-    labor (paper or electronic), supplies for paper or requested portable
-    media, postage when mailed, and preparing an agreed summary or explanation.
+    For a copy, or a summary or explanation the patient agreed to, a practice
+    may charge only a reasonable, cost-based fee. It may cover only: the labor
+    of copying, on paper or electronically; supplies for a paper copy, or for
+    portable media if they asked for their electronic copy that way; postage,
+    if they asked for it to be mailed; and preparing a summary or explanation
+    they agreed to.
   quote: |-
     If the individual requests a copy of the protected health information or agrees to a summary or explanation of such information, the covered entity may impose a reasonable, cost-based fee, provided that the fee includes only the cost of:
 
@@ -293,9 +326,9 @@
 - id: ACC-DENIAL-PARTIAL
   type: Regulation
   requirement: >-
-    When denying access to part of the requested records, a practice must still
-    provide access, to the extent possible, to all other requested records not
-    covered by a denial ground.
+    A practice that has a ground to deny access to some records must still, as
+    far as possible, give the patient access to the rest of what they asked
+    for.
   quote: >-
     The covered entity must, to the extent possible, give the individual access
     to any other protected health information requested, after excluding the
@@ -314,9 +347,11 @@
 - id: ACC-DENIAL
   type: Regulation
   requirement: >-
-    A denial must be timely, written, and in plain language, and must state the
-    basis, any review rights and how to exercise them, and how to complain to
-    the practice (with contact name or title and phone number) and to HHS.
+    A practice that denies access must send a written denial within the
+    deadline, in plain language. It must state the reason; if a review is
+    available, the patient's right to one and how to ask for it; and how to
+    complain to the practice or to HHS, including the name or title and phone
+    number of the practice's contact person or office.
   quote: |-
     The covered entity must provide a timely, written denial to the individual, in accordance with paragraph (b)(2) of this section. The denial must be in plain language and contain:
 
@@ -338,8 +373,8 @@
 - id: ACC-WHERE
   type: Regulation
   requirement: >-
-    If a practice does not maintain the requested records and knows where they
-    are maintained, it must tell the patient where to direct the request.
+    If a practice doesn't hold the requested records but knows where they are
+    kept, it must tell the patient where to send the request.
   quote: >-
     If the covered entity does not maintain the protected health information
     that is the subject of the individual's request for access, and the covered
@@ -358,10 +393,16 @@
 - id: ACC-REVIEW-PROCESS
   type: Regulation
   requirement: >-
-    When a patient requests review of a reviewable denial, the practice must
-    designate an uninvolved licensed health care professional, promptly refer
-    the request, obtain a determination within a reasonable time, promptly
-    notify the patient in writing, and carry out the determination.
+    When a patient asks for a review of a denial, the practice must designate
+    a licensed health care professional who wasn't directly involved in it, and
+    refer the request promptly. Within a reasonable time, the reviewer must
+    decide whether to deny access, using the grounds that allow review. The
+    practice must promptly tell the patient the decision in writing and carry
+    it out. The grounds that allow review are:
+  grounds_listed:
+    - GRD-ENDANGER
+    - GRD-OTHER-PERSON
+    - GRD-REPRESENTATIVE
   quote: >-
     If the individual has requested a review of a denial under paragraph (a)(4)
     of this section, the covered entity must designate a licensed health care

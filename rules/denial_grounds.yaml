@@ -1,0 +1,174 @@
+# The grounds on which 45 CFR 164.524 lets a practice deny access, validated
+# by records_agent.rules.models.DenialGround.
+#
+# Source excerpt: reports/ecfr_45_cfr_164.524.txt (eCFR as of 2026-12-17,
+# checked 2026-12-19). Every `quote` appears verbatim in that excerpt.
+# `requirement` is the plain-words bullet. A rule row's `grounds_listed`
+# names, by id, which bullets code lists after that row's requirement. The
+# patient's denial table shows all of them beside a practice's stated reason.
+#
+# review_available: false for 164.524(a)(2), true for (a)(3).
+#
+# All grounds: original Privacy Rule (65 FR 82802; dates corrected at
+# 66 FR 12434). The 2026 rule keeps them word for word apart from
+# punctuation; recheck before 2027-07-19.
+
+- id: GRD-EXCEPTED
+  requirement: >-
+    The records are psychotherapy notes, or information compiled for, or in
+    reasonable anticipation of, a civil, criminal or administrative proceeding
+  quote: >-
+    The protected health information is excepted from the right of access by
+    paragraph (a)(1) of this section.
+  source_citation: 164.524(a)(2)(i)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: false
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    The quote points to (a)(1); the requirement names the two exceptions
+    (a)(1) lists.
+
+- id: GRD-INMATE
+  requirement: >-
+    The patient is an inmate, and a copy would jeopardize health, safety,
+    security, custody or rehabilitation
+  quote: >-
+    A covered entity that is a correctional institution or a covered health
+    care provider acting under the direction of the correctional institution
+    may deny, in whole or in part, an inmate's request to obtain a copy of
+    protected health information, if obtaining such copy would jeopardize the
+    health, safety, security, custody, or rehabilitation of the individual or
+    of other inmates, or the safety of any officer, employee, or other person
+    at the correctional institution or responsible for the transporting of the
+    inmate.
+  source_citation: 164.524(a)(2)(ii)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: false
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Requirement wording approved by Sushi on 2026-12-19. It leaves out "of
+    other inmates" and the safety of staff and anyone transporting the inmate.
+
+- id: GRD-RESEARCH
+  requirement: >-
+    The records were created in research that includes treatment, the research
+    is still in progress, and the patient agreed
+  quote: >-
+    An individual's access to protected health information created or obtained
+    by a covered health care provider in the course of research that includes
+    treatment may be temporarily suspended for as long as the research is in
+    progress, provided that the individual has agreed to the denial of access
+    when consenting to participate in the research that includes treatment,
+    and the covered health care provider has informed the individual that the
+    right of access will be reinstated upon completion of the research.
+  source_citation: 164.524(a)(2)(iii)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: false
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Requirement wording approved by Sushi on 2026-12-19. It leaves out that
+    the agreement was given when consenting, and that the practice told the
+    patient access returns when the research ends.
+
+- id: GRD-PRIVACY-ACT
+  requirement: >-
+    The records are covered by the Privacy Act, and that law allows the denial
+  quote: >-
+    An individual's access to protected health information that is contained
+    in records that are subject to the Privacy Act, 5 U.S.C. 552a, may be
+    denied, if the denial of access under the Privacy Act would meet the
+    requirements of that law.
+  source_citation: 164.524(a)(2)(iv)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: false
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: Requirement wording approved by Sushi on 2026-12-19.
+
+- id: GRD-CONFIDENTIAL-SOURCE
+  requirement: >-
+    The information came from someone other than a provider, under a promise
+    of confidentiality, and access would likely reveal the source
+  quote: >-
+    An individual's access may be denied if the protected health information
+    was obtained from someone other than a health care provider under a
+    promise of confidentiality and the access requested would be reasonably
+    likely to reveal the source of the information.
+  source_citation: 164.524(a)(2)(v)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: false
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: Requirement wording approved by Sushi on 2026-12-19.
+
+- id: GRD-ENDANGER
+  requirement: >-
+    A licensed professional judges that access is likely to endanger the life
+    or physical safety of the patient or someone else
+  quote: >-
+    A licensed health care professional has determined, in the exercise of
+    professional judgment, that the access requested is reasonably likely to
+    endanger the life or physical safety of the individual or another person;
+  source_citation: 164.524(a)(3)(i)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: true
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: Requirement wording approved by Sushi on 2026-12-19.
+
+- id: GRD-OTHER-PERSON
+  requirement: >-
+    The records mention another person who is not a provider, and access is
+    likely to cause that person substantial harm
+  quote: >-
+    The protected health information makes reference to another person (unless
+    such other person is a health care provider) and a licensed health care
+    professional has determined, in the exercise of professional judgment,
+    that the access requested is reasonably likely to cause substantial harm
+    to such other person; or
+  source_citation: 164.524(a)(3)(ii)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: true
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Requirement wording approved by Sushi on 2026-12-19. It leaves out that a
+    licensed professional must make the harm judgment.
+
+- id: GRD-REPRESENTATIVE
+  requirement: >-
+    A personal representative asked, and access is likely to cause substantial
+    harm
+  quote: >-
+    The request for access is made by the individual's personal representative
+    and a licensed health care professional has determined, in the exercise of
+    professional judgment, that the provision of access to such personal
+    representative is reasonably likely to cause substantial harm to the
+    individual or another person.
+  source_citation: 164.524(a)(3)(iii)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  review_available: true
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-19
+  notes: >-
+    Requirement wording approved by Sushi on 2026-12-19. It leaves out that a
+    licensed professional must make the harm judgment, and who may be harmed.

@@ -1,8 +1,10 @@
 """One row of the HIPAA access rule table.
 
-Legal wording lives in these rows. Later code inserts a row's quote,
-citation and link. The model never writes any of them. `requirement` is a
-plain-words summary used to choose a row; `quote` is the exact source text.
+Legal wording lives in these rows. Later code inserts a row's requirement,
+citation and link into a draft. The model never writes any of them.
+`requirement` is the plain-words statement an email carries, with every limit
+the clause sets; `quote` is the exact source text it is checked against and
+is not emailed.
 
 `type` uses the labels in the PRD access-requirements table. `effective_date`
 is the date the source text takes effect. `compliance_date` is the first day
@@ -12,6 +14,17 @@ effective and compliance dates differ: effective January 19, 2027;
 compliance July 19, 2027. A superseded row, such as the current 30-day
 deadline, sets `citable_until` to the day before the successor's compliance
 date.
+
+`grounds_listed` holds the ids of the denial grounds code lists, as bullets
+in that order, after the row's requirement. An empty list means none.
+
+`related_rows` holds the ids of rule rows this row's clause refers to. The
+model is shown them alongside this row and decides whether a draft cites
+them too; code does not add them.
+
+`DenialGround` is one permitted ground for denying access, from
+`rules/denial_grounds.yaml`. Its `requirement` is the plain-words bullet an
+email or the patient's denial table shows; `quote` is the source text.
 """
 
 from __future__ import annotations
@@ -72,12 +85,14 @@ def _official_source(value: str) -> str:
 
 Citation = Annotated[str, AfterValidator(_require_cfr_section)]
 OfficialSourceUrl = Annotated[str, AfterValidator(_official_source)]
+GroundId = Annotated[str, Field(pattern=r"^GRD-[A-Z0-9]+(?:-[A-Z0-9]+)*$")]
+RuleId = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")]
 
 
 class RuleRow(ImmutableModel):
     """A single clause the agent is allowed to cite."""
 
-    id: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")]
+    id: RuleId
     type: RuleType
     requirement: NonBlankStr
     quote: NonBlankStr
@@ -88,20 +103,20 @@ class RuleRow(ImmutableModel):
     citable_until: date | None = None
     last_checked: date
     notes: str = ""
+    grounds_listed: tuple[GroundId, ...] = ()
+    related_rows: tuple[RuleId, ...] = ()
 
     @model_validator(mode="after")
-    def _dates_form_a_citable_window(self) -> Self:
-        if self.compliance_date < self.effective_date:
-            raise ValueError(
-                "compliance_date must be on or after effective_date"
-            )
-        if (
-            self.citable_until is not None
-            and self.citable_until < self.compliance_date
-        ):
-            raise ValueError(
-                "citable_until must be on or after compliance_date"
-            )
+    def _row_is_consistent(self) -> Self:
+        _check_citable_window(
+            self.effective_date, self.compliance_date, self.citable_until
+        )
+        if len(set(self.grounds_listed)) != len(self.grounds_listed):
+            raise ValueError("grounds_listed must not repeat a ground id")
+        if len(set(self.related_rows)) != len(self.related_rows):
+            raise ValueError("related_rows must not repeat a row id")
+        if self.id in self.related_rows:
+            raise ValueError("related_rows must not name the row itself")
         return self
 
     def may_be_cited_on(self, day: date) -> bool:
@@ -113,8 +128,49 @@ class RuleRow(ImmutableModel):
         source text took effect and does not decide this check.
         """
 
-        if day < self.compliance_date:
-            return False
-        if self.citable_until is not None and day > self.citable_until:
-            return False
-        return True
+        return _within_window(day, self.compliance_date, self.citable_until)
+
+
+class DenialGround(ImmutableModel):
+    """One ground on which a practice may deny access."""
+
+    id: GroundId
+    requirement: NonBlankStr
+    quote: NonBlankStr
+    source_citation: Citation
+    source_url: OfficialSourceUrl
+    review_available: bool
+    effective_date: date
+    compliance_date: date
+    citable_until: date | None = None
+    last_checked: date
+    notes: str = ""
+
+    @model_validator(mode="after")
+    def _dates_form_a_citable_window(self) -> Self:
+        _check_citable_window(
+            self.effective_date, self.compliance_date, self.citable_until
+        )
+        return self
+
+    def may_be_cited_on(self, day: date) -> bool:
+        """Return whether a draft on `day` may list this ground."""
+
+        return _within_window(day, self.compliance_date, self.citable_until)
+
+
+def _check_citable_window(
+    effective_date: date, compliance_date: date, citable_until: date | None
+) -> None:
+    if compliance_date < effective_date:
+        raise ValueError("compliance_date must be on or after effective_date")
+    if citable_until is not None and citable_until < compliance_date:
+        raise ValueError("citable_until must be on or after compliance_date")
+
+
+def _within_window(
+    day: date, compliance_date: date, citable_until: date | None
+) -> bool:
+    if day < compliance_date:
+        return False
+    return citable_until is None or day <= citable_until
