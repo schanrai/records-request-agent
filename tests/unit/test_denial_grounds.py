@@ -26,6 +26,7 @@ _ECFR = (
 _GROUND = {
     "id": "GRD-FIXTURE",
     "requirement": "Fixture ground",
+    "short_requirement": "Fixture",
     "quote": "Fixture quote.",
     "source_citation": "164.524(a)(2)(ii)",
     "source_url": _ECFR,
@@ -48,17 +49,22 @@ _ALL_IDS = (
 _ACC_RIGHT_TEXT = """\
 A patient has a right to inspect and get a copy of their records in a \
 practice's designated record set, for as long as the practice keeps them \
-there. A practice may deny access only in these circumstances:
+there. A practice may deny access only on these grounds, summarised here:
 
-- The records are psychotherapy notes, or information compiled for, or in \
-reasonable anticipation of, a civil, criminal or administrative proceeding
-- The patient is an inmate, and a copy would jeopardize health, safety, \
-security, custody or rehabilitation
-- The records were created in research that includes treatment, the research \
-is still in progress, and the patient agreed
-- The records are covered by the Privacy Act, and that law allows the denial
-- The information came from someone other than a provider, under a promise of \
-confidentiality, and access would likely reveal the source
+- Psychotherapy notes, or information gathered for actual or expected legal \
+proceedings
+- Some requests from inmates
+- Records from research still in progress, if the patient agreed to the pause
+- Records the Privacy Act allows to be withheld
+- Information from a confidential source who isn't a provider
+- A licensed professional judges that access would endanger someone's life or \
+safety
+- Likely substantial harm to another person named in the records who isn't a \
+provider
+- A personal representative's request, where access would likely cause \
+substantial harm"""
+
+_REVIEW_PROCESS_BULLETS = """\
 - A licensed professional judges that access is likely to endanger the life \
 or physical safety of the patient or someone else
 - The records mention another person who is not a provider, and access is \
@@ -106,7 +112,7 @@ def test_tables_load_together_when_every_listed_ground_id_exists() -> None:
         _REPO / "rules" / "denial_grounds.yaml",
     )
 
-    assert len(rows) == 15
+    assert len(rows) == 17
     assert len(grounds) == 8
 
 
@@ -114,7 +120,11 @@ def test_unknown_ground_id_is_refused_at_load(tmp_path: Path) -> None:
     source = (_REPO / "rules" / "hipaa_access.yaml").read_text(encoding="utf-8")
     rows_path = tmp_path / "hipaa_access.yaml"
     rows_path.write_text(
-        source.replace("    - GRD-INMATE\n", "    - GRD-NOT-A-GROUND\n", 1),
+        source.replace(
+            "    - GRD-REPRESENTATIVE\n  related_rows:",
+            "    - GRD-NOT-A-GROUND\n  related_rows:",
+            1,
+        ),
         encoding="utf-8",
     )
 
@@ -122,19 +132,26 @@ def test_unknown_ground_id_is_refused_at_load(tmp_path: Path) -> None:
         load_rule_tables(rows_path, _REPO / "rules" / "denial_grounds.yaml")
 
 
-def test_acc_right_lists_every_ground() -> None:
-    assert _rows()["ACC-RIGHT"].grounds_listed == _ALL_IDS
+def test_acc_right_lists_every_ground_in_short_wording() -> None:
+    right = _rows()["ACC-RIGHT"]
+
+    assert right.grounds_listed_short == _ALL_IDS
+    assert right.grounds_listed == ()
 
 
-def test_review_process_lists_exactly_the_reviewable_grounds() -> None:
+def test_review_process_lists_exactly_the_reviewable_grounds_in_full() -> None:
     reviewable = tuple(g.id for g in _grounds() if g.review_available)
+    process = _rows()["ACC-REVIEW-PROCESS"]
 
-    assert _rows()["ACC-REVIEW-PROCESS"].grounds_listed == reviewable
+    assert process.grounds_listed == reviewable
+    assert process.grounds_listed_short == ()
 
 
 def test_only_two_rows_list_grounds() -> None:
     listing = {
-        row_id for row_id, row in _rows().items() if row.grounds_listed
+        row_id
+        for row_id, row in _rows().items()
+        if row.grounds_listed or row.grounds_listed_short
     }
 
     assert listing == {"ACC-RIGHT", "ACC-REVIEW-PROCESS"}
@@ -142,6 +159,42 @@ def test_only_two_rows_list_grounds() -> None:
 
 def test_acc_right_text_matches_the_approved_wording() -> None:
     assert cited_text(_rows()["ACC-RIGHT"], _grounds(), _DAY) == _ACC_RIGHT_TEXT
+
+
+def test_review_process_text_lists_the_full_ground_wording() -> None:
+    process = _rows()["ACC-REVIEW-PROCESS"]
+
+    text = cited_text(process, _grounds(), _DAY)
+
+    assert text == process.requirement + "\n\n" + _REVIEW_PROCESS_BULLETS
+
+
+def test_unknown_short_ground_id_is_refused_at_load(tmp_path: Path) -> None:
+    source = (_REPO / "rules" / "hipaa_access.yaml").read_text(encoding="utf-8")
+    rows_path = tmp_path / "hipaa_access.yaml"
+    rows_path.write_text(
+        source.replace("    - GRD-PRIVACY-ACT\n", "    - GRD-NOT-A-GROUND\n", 1),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(RuleTableError, match="GRD-NOT-A-GROUND"):
+        load_rule_tables(rows_path, _REPO / "rules" / "denial_grounds.yaml")
+
+
+def test_row_rejects_filling_both_ground_lists() -> None:
+    right = _rows()["ACC-RIGHT"]
+
+    with pytest.raises(ValidationError, match="not both"):
+        RuleRow.model_validate(
+            {**right.model_dump(), "grounds_listed": ["GRD-INMATE"]}
+        )
+
+
+def test_ground_requires_a_short_requirement() -> None:
+    raw = {key: value for key, value in _GROUND.items() if key != "short_requirement"}
+
+    with pytest.raises(ValidationError, match="short_requirement"):
+        DenialGround.model_validate(raw)
 
 
 def test_review_right_text_is_its_requirement_alone() -> None:
@@ -178,6 +231,38 @@ def test_cited_text_refuses_a_ground_past_its_end_date() -> None:
 
 def test_review_right_names_review_process_as_related() -> None:
     assert _rows()["ACC-REVIEW-RIGHT"].related_rows == ("ACC-REVIEW-PROCESS",)
+
+
+def test_deadline_names_scope_and_denial_for_paragraphs_c_and_d() -> None:
+    assert _rows()["ACC-DEADLINE"].related_rows == (
+        "ACC-EXTENSION",
+        "ACC-ACCESS-SCOPE",
+        "ACC-DENIAL-SCOPE",
+    )
+
+
+def test_access_scope_names_the_c_implementation_rows() -> None:
+    assert _rows()["ACC-ACCESS-SCOPE"].related_rows == (
+        "ACC-ACCESS-PRODUCE",
+        "ACC-FORMAT",
+        "ACC-FORMAT-ELECTRONIC",
+        "ACC-SUMMARY",
+        "ACC-MANNER",
+        "ACC-FEES",
+    )
+
+
+def test_access_produce_is_c1_only_with_no_related_rows() -> None:
+    assert _rows()["ACC-ACCESS-PRODUCE"].related_rows == ()
+
+
+def test_denial_scope_names_the_d_implementation_rows() -> None:
+    assert _rows()["ACC-DENIAL-SCOPE"].related_rows == (
+        "ACC-DENIAL-PARTIAL",
+        "ACC-DENIAL-LETTER",
+        "ACC-WHERE",
+        "ACC-REVIEW-PROCESS",
+    )
 
 
 def test_citing_review_right_does_not_add_its_related_row() -> None:
@@ -225,11 +310,23 @@ def test_row_rejects_naming_itself_as_related() -> None:
 
 
 def test_row_rejects_a_repeated_ground_id() -> None:
+    process = _rows()["ACC-REVIEW-PROCESS"]
+
+    with pytest.raises(ValidationError, match="repeat"):
+        RuleRow.model_validate(
+            {**process.model_dump(), "grounds_listed": ["GRD-INMATE", "GRD-INMATE"]}
+        )
+
+
+def test_row_rejects_a_repeated_short_ground_id() -> None:
     right = _rows()["ACC-RIGHT"]
 
     with pytest.raises(ValidationError, match="repeat"):
         RuleRow.model_validate(
-            {**right.model_dump(), "grounds_listed": ["GRD-INMATE", "GRD-INMATE"]}
+            {
+                **right.model_dump(),
+                "grounds_listed_short": ["GRD-INMATE", "GRD-INMATE"],
+            }
         )
 
 

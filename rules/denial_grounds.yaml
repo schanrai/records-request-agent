@@ -3,9 +3,13 @@
 #
 # Source excerpt: reports/ecfr_45_cfr_164.524.txt (eCFR as of 2026-12-17,
 # checked 2026-12-19). Every `quote` appears verbatim in that excerpt.
-# `requirement` is the plain-words bullet. A rule row's `grounds_listed`
-# names, by id, which bullets code lists after that row's requirement. The
-# patient's denial table shows all of them beside a practice's stated reason.
+# `requirement` is the full plain-words bullet; `short_requirement` is the
+# summarised bullet. A rule row's `grounds_listed` names, by id, the grounds
+# code lists after that row's requirement in their full wording;
+# `grounds_listed_short` does the same in their short wording. A short bullet
+# may leave out a condition that narrows the ground, but must never shrink the
+# ground itself. The patient's denial table shows all of them beside a
+# practice's stated reason.
 #
 # review_available: false for 164.524(a)(2), true for (a)(3).
 #
@@ -17,6 +21,9 @@
   requirement: >-
     The records are psychotherapy notes, or information compiled for, or in
     reasonable anticipation of, a civil, criminal or administrative proceeding
+  short_requirement: >-
+    Psychotherapy notes, or information gathered for actual or expected legal
+    proceedings
   quote: >-
     The protected health information is excepted from the right of access by
     paragraph (a)(1) of this section.
@@ -35,6 +42,7 @@
   requirement: >-
     The patient is an inmate, and a copy would jeopardize health, safety,
     security, custody or rehabilitation
+  short_requirement: Some requests from inmates
   quote: >-
     A covered entity that is a correctional institution or a covered health
     care provider acting under the direction of the correctional institution
@@ -54,11 +62,15 @@
   notes: >-
     Requirement wording approved by Sushi on 2026-12-19. It leaves out "of
     other inmates" and the safety of staff and anyone transporting the inmate.
+    short_requirement names no condition, because any short list of them
+    would narrow the ground.
 
 - id: GRD-RESEARCH
   requirement: >-
     The records were created in research that includes treatment, the research
     is still in progress, and the patient agreed
+  short_requirement: >-
+    Records from research still in progress, if the patient agreed to the pause
   quote: >-
     An individual's access to protected health information created or obtained
     by a covered health care provider in the course of research that includes
@@ -82,6 +94,7 @@
 - id: GRD-PRIVACY-ACT
   requirement: >-
     The records are covered by the Privacy Act, and that law allows the denial
+  short_requirement: Records the Privacy Act allows to be withheld
   quote: >-
     An individual's access to protected health information that is contained
     in records that are subject to the Privacy Act, 5 U.S.C. 552a, may be
@@ -100,6 +113,7 @@
   requirement: >-
     The information came from someone other than a provider, under a promise
     of confidentiality, and access would likely reveal the source
+  short_requirement: Information from a confidential source who isn't a provider
   quote: >-
     An individual's access may be denied if the protected health information
     was obtained from someone other than a health care provider under a
@@ -112,12 +126,17 @@
   compliance_date: 2003-04-14
   citable_until: 2027-07-18
   last_checked: 2026-12-19
-  notes: Requirement wording approved by Sushi on 2026-12-19.
+  notes: >-
+    Requirement wording approved by Sushi on 2026-12-19. short_requirement
+    leaves out that access must be likely to reveal the source.
 
 - id: GRD-ENDANGER
   requirement: >-
     A licensed professional judges that access is likely to endanger the life
     or physical safety of the patient or someone else
+  short_requirement: >-
+    A licensed professional judges that access would endanger someone's life
+    or safety
   quote: >-
     A licensed health care professional has determined, in the exercise of
     professional judgment, that the access requested is reasonably likely to
@@ -135,6 +154,9 @@
   requirement: >-
     The records mention another person who is not a provider, and access is
     likely to cause that person substantial harm
+  short_requirement: >-
+    Likely substantial harm to another person named in the records who isn't a
+    provider
   quote: >-
     The protected health information makes reference to another person (unless
     such other person is a health care provider) and a licensed health care
@@ -156,6 +178,9 @@
   requirement: >-
     A personal representative asked, and access is likely to cause substantial
     harm
+  short_requirement: >-
+    A personal representative's request, where access would likely cause
+    substantial harm
   quote: >-
     The request for access is made by the individual's personal representative
     and a licensed health care professional has determined, in the exercise of

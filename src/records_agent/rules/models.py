@@ -16,15 +16,18 @@ deadline, sets `citable_until` to the day before the successor's compliance
 date.
 
 `grounds_listed` holds the ids of the denial grounds code lists, as bullets
-in that order, after the row's requirement. An empty list means none.
+in that order, after the row's requirement, each in its full `requirement`
+wording. `grounds_listed_short` does the same with each ground's
+`short_requirement`. A row fills at most one of them; empty means none.
 
 `related_rows` holds the ids of rule rows this row's clause refers to. The
 model is shown them alongside this row and decides whether a draft cites
 them too; code does not add them.
 
 `DenialGround` is one permitted ground for denying access, from
-`rules/denial_grounds.yaml`. Its `requirement` is the plain-words bullet an
-email or the patient's denial table shows; `quote` is the source text.
+`rules/denial_grounds.yaml`. Its `requirement` is the full plain-words
+bullet; `short_requirement` is the summarised bullet for rows that list every
+ground; `quote` is the source text.
 """
 
 from __future__ import annotations
@@ -104,6 +107,7 @@ class RuleRow(ImmutableModel):
     last_checked: date
     notes: str = ""
     grounds_listed: tuple[GroundId, ...] = ()
+    grounds_listed_short: tuple[GroundId, ...] = ()
     related_rows: tuple[RuleId, ...] = ()
 
     @model_validator(mode="after")
@@ -111,8 +115,14 @@ class RuleRow(ImmutableModel):
         _check_citable_window(
             self.effective_date, self.compliance_date, self.citable_until
         )
+        if self.grounds_listed and self.grounds_listed_short:
+            raise ValueError(
+                "a row fills grounds_listed or grounds_listed_short, not both"
+            )
         if len(set(self.grounds_listed)) != len(self.grounds_listed):
             raise ValueError("grounds_listed must not repeat a ground id")
+        if len(set(self.grounds_listed_short)) != len(self.grounds_listed_short):
+            raise ValueError("grounds_listed_short must not repeat a ground id")
         if len(set(self.related_rows)) != len(self.related_rows):
             raise ValueError("related_rows must not repeat a row id")
         if self.id in self.related_rows:
@@ -136,6 +146,7 @@ class DenialGround(ImmutableModel):
 
     id: GroundId
     requirement: NonBlankStr
+    short_requirement: NonBlankStr
     quote: NonBlankStr
     source_citation: Citation
     source_url: OfficialSourceUrl

@@ -8,7 +8,9 @@
 #
 # `grounds_listed` (default none) names, by id, the denial grounds from
 # rules/denial_grounds.yaml that code lists as bullets after the requirement,
-# in the order given.
+# in the order given, in each ground's full `requirement` wording.
+# `grounds_listed_short` does the same with each ground's `short_requirement`.
+# A row fills at most one of the two.
 #
 # `related_rows` (default none) names, by id, rule rows this clause refers to.
 # The model sees them beside this row and decides whether to cite them too.
@@ -28,8 +30,8 @@
   requirement: >-
     A patient has a right to inspect and get a copy of their records in a
     practice's designated record set, for as long as the practice keeps them
-    there. A practice may deny access only in these circumstances:
-  grounds_listed:
+    there. A practice may deny access only on these grounds, summarised here:
+  grounds_listed_short:
     - GRD-EXCEPTED
     - GRD-INMATE
     - GRD-RESEARCH
@@ -53,7 +55,8 @@
   notes: >-
     Last amended by 79 FR 7316 (Feb. 6, 2014; removed CLIA lab exception).
     Denial grounds in (a)(2)-(3) live in rules/denial_grounds.yaml; code lists
-    all eight after this requirement. HHS FAQ
+    all eight after this requirement in their short wording, which keeps the
+    pushback short; the eCFR link carries the full conditions. HHS FAQ
     2065 (not a regulatory source) confirms an unpaid bill cannot bar access.
     2026 rule (91 FR 74965) updates phrasing/punctuation; recheck before
     2027-07-19.
@@ -118,9 +121,13 @@
   type: Regulation
   requirement: >-
     A practice must act on a request no later than 30 days after it receives
-    it, unless it takes the one-time extension. To act, it must either tell the
-    patient it accepts the request and provide the access, or send them a
-    written denial. Either can apply to all or part of the request.
+    it, unless it properly extends the deadline once. To act, it must either
+    tell the patient it accepts the request and provide the access, or send
+    them a written denial. Either can apply to all or part of the request.
+  related_rows:
+    - ACC-EXTENSION
+    - ACC-ACCESS-SCOPE
+    - ACC-DENIAL-SCOPE
   quote: |-
     Except as provided in paragraph (b)(2)(ii) of this section, the covered entity must act on a request for access no later than 30 days after receipt of the request as follows.
 
@@ -137,6 +144,9 @@
     Original Privacy Rule (65 FR 82802 / 66 FR 12434); 78 FR 5701 (2013)
     removed the former 60-day off-site records exception at (b)(2)(ii).
     Replaced on 2027-07-19 by the 2026 rule's 15-calendar-day deadline.
+    Related rows: the quote's (b)(2)(ii) is ACC-EXTENSION; paragraph (c) is
+    ACC-ACCESS-SCOPE (its related_rows name (c)(1)-(c)(4)); (d) is
+    ACC-DENIAL-SCOPE (its related_rows name (d)(1)-(d)(4)).
 
 - id: ACC-EXTENSION
   type: Regulation
@@ -145,6 +155,8 @@
     once, by no more than 30 days. Before the first 30 days end, it must tell
     the patient in writing why it is delayed and the date by which it will act.
     It may not extend a second time.
+  related_rows:
+    - ACC-DEADLINE
   quote: |-
     If the covered entity is unable to take an action required by paragraph (b)(2)(i)(A) or (B) of this section within the time required by paragraph (b)(2)(i) of this section, as applicable, the covered entity may extend the time for such actions by no more than 30 days, provided that:
 
@@ -160,11 +172,40 @@
   notes: >-
     Redesignated and revised by the 2013 Omnibus Rule (78 FR 5701). 2026 rule
     changes "30 days" to "30 calendar days" and ties notice to the 15-day
-    initial deadline.
+    initial deadline. Related rows: the quote's (b)(2)(i) is ACC-DEADLINE.
 
-# --- (c) Provision of access: form, format, summary, manner, and fees ---
+# --- (c) Provision of access: scope sentence, then (c)(1) produce access;
+# (c)(2) form/format; (c)(3) time and manner; (c)(4) fees. Numbered paragraphs
+# are peers; ACC-ACCESS-SCOPE names them on related_rows. ---
 
-- id: ACC-PROVISION
+- id: ACC-ACCESS-SCOPE
+  type: Regulation
+  requirement: >-
+    When a practice grants a patient access to their records, in whole or in
+    part, it must follow the rules below on how that access is provided.
+  related_rows:
+    - ACC-ACCESS-PRODUCE
+    - ACC-FORMAT
+    - ACC-FORMAT-ELECTRONIC
+    - ACC-SUMMARY
+    - ACC-MANNER
+    - ACC-FEES
+  quote: >-
+    If the covered entity provides an individual with access, in whole or in
+    part, to protected health information, the covered entity must comply with
+    the following requirements.
+  source_citation: 164.524(c)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-20
+  notes: >-
+    Scope sentence only; heading "Implementation specifications: Provision of
+    access" is not in the quote. related_rows names (c)(1)-(c)(4) as separate
+    rows below.
+
+- id: ACC-ACCESS-PRODUCE
   type: Regulation
   requirement: >-
     A practice must provide the access the patient asks for to their records in
@@ -187,7 +228,8 @@
   last_checked: 2026-12-19
   notes: >-
     Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule makes a minor
-    wording change ("by individuals" to "by an individual").
+    wording change ("by individuals" to "by an individual"). 164.524(c)(1)
+    only; (c)(2)-(c)(4) are peer rows named on ACC-ACCESS-SCOPE.
 
 - id: ACC-FORMAT
   type: Regulation
@@ -196,6 +238,8 @@
     asks for, if it can readily produce them that way. If it can't, it must
     provide a readable paper copy, or another form and format that the practice
     and the patient agree on.
+  related_rows:
+    - ACC-FORMAT-ELECTRONIC
   quote: >-
     The covered entity must provide the individual with access to the protected
     health information in the form and format requested by the individual, if
@@ -209,9 +253,10 @@
   citable_until: 2027-07-18
   last_checked: 2026-12-19
   notes: >-
-    Revised by the 2013 Omnibus Rule (78 FR 5701). Pair with
-    ACC-FORMAT-ELECTRONIC for electronic records. 2026 rule makes a minor
-    wording change ("the individual" to "an individual").
+    Revised by the 2013 Omnibus Rule (78 FR 5701). 2026 rule makes a minor
+    wording change ("the individual" to "an individual"). Related rows: the
+    quote has no cross-reference, but ACC-FORMAT-ELECTRONIC overrides this
+    row for electronic records ("Notwithstanding (c)(2)(i)").
 
 - id: ACC-FORMAT-ELECTRONIC
   type: Regulation
@@ -219,8 +264,10 @@
     If a practice keeps the records electronically and the patient asks for an
     electronic copy, it must provide one in the electronic form and format they
     ask for, if it can readily produce it. If it can't, it must provide a
-    readable electronic copy in a form and format they agree on. For these
-    records, a paper copy is not the fallback.
+    readable electronic copy in a form and format that the practice and the
+    patient agree on. It can't substitute a paper copy.
+  related_rows:
+    - ACC-FORMAT
   quote: >-
     Notwithstanding paragraph (c)(2)(i) of this section, if the protected
     health information that is the subject of a request for access is
@@ -239,7 +286,8 @@
   notes: >-
     Added by the 2013 Omnibus Rule (78 FR 5701). Verified word-for-word
     unchanged at the same paragraph number in the 2026 final rule (91 FR
-    74966), so citable_until is omitted.
+    74966), so citable_until is omitted. Related rows: the quote's (c)(2)(i)
+    is ACC-FORMAT.
 
 - id: ACC-SUMMARY
   type: Regulation
@@ -268,9 +316,10 @@
   requirement: >-
     A practice must provide access as the patient asked, within the deadline.
     That includes arranging a convenient time and place for them to inspect the
-    records or collect a copy, or mailing the copy if they ask. It may discuss
-    the scope and format of the request with them, as needed to provide access
-    on time.
+    records or collect a copy, or mailing the copy (for example on a USB drive) if they ask. It may discuss the scope, format and other details of the request with them, as needed to provide access on time.
+  related_rows:
+    - ACC-DEADLINE
+    - ACC-EXTENSION
   quote: >-
     The covered entity must provide the access as requested by the individual
     in a timely manner as required by paragraph (b)(2) of this section,
@@ -289,7 +338,8 @@
   notes: >-
     Revised by the 2013 Omnibus Rule (78 FR 5701). 2026 rule renumbers to
     (c)(3), explicitly includes electronic transmission such as email, and
-    states that discussions do not extend the deadline.
+    states that discussions do not extend the deadline. Related rows: the
+    quote's (b)(2) is ACC-DEADLINE and ACC-EXTENSION.
 
 - id: ACC-FEES
   type: Regulation
@@ -299,7 +349,9 @@
     of copying, on paper or electronically; supplies for a paper copy, or for
     portable media if they asked for their electronic copy that way; postage,
     if they asked for it to be mailed; and preparing a summary or explanation
-    they agreed to.
+    they agreed to in advance.
+  related_rows:
+    - ACC-SUMMARY
   quote: |-
     If the individual requests a copy of the protected health information or agrees to a summary or explanation of such information, the covered entity may impose a reasonable, cost-based fee, provided that the fee includes only the cost of:
 
@@ -320,8 +372,35 @@
     Revised by the 2013 Omnibus Rule (78 FR 5701); technical correction to the
     cross-reference in (iv) effective 2013-06-07 (78 FR 34266). 2026 rule
     restructures into (c)(4)(i)(A)-(D) and adds fee prohibitions at (c)(4)(ii).
+    Related rows: the quote's (c)(2)(iii) is ACC-SUMMARY.
 
-# --- (d) Denial of access ---
+# --- (d) Denial of access: scope sentence, then (d)(1)-(d)(4). Numbered
+# paragraphs are peers; ACC-DENIAL-SCOPE names them on related_rows. ---
+
+- id: ACC-DENIAL-SCOPE
+  type: Regulation
+  requirement: >-
+    When a practice denies a patient's request for access to their records, in
+    whole or in part, it must follow the rules below.
+  related_rows:
+    - ACC-DENIAL-PARTIAL
+    - ACC-DENIAL-LETTER
+    - ACC-WHERE
+    - ACC-REVIEW-PROCESS
+  quote: >-
+    If the covered entity denies access, in whole or in part, to protected
+    health information, the covered entity must comply with the following
+    requirements.
+  source_citation: 164.524(d)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-20
+  notes: >-
+    Scope sentence only; heading "Implementation specifications: Denial of
+    access" is not in the quote. related_rows names (d)(1)-(d)(4) as separate
+    rows below.
 
 - id: ACC-DENIAL-PARTIAL
   type: Regulation
@@ -342,9 +421,9 @@
   last_checked: 2026-12-19
   notes: >-
     Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
-    (e)(1).
+    (e)(1). Arises when access is denied; scope is ACC-DENIAL-SCOPE.
 
-- id: ACC-DENIAL
+- id: ACC-DENIAL-LETTER
   type: Regulation
   requirement: >-
     A practice that denies access must send a written denial within the
@@ -352,6 +431,10 @@
     available, the patient's right to one and how to ask for it; and how to
     complain to the practice or to HHS, including the name or title and phone
     number of the practice's contact person or office.
+  related_rows:
+    - ACC-DEADLINE
+    - ACC-EXTENSION
+    - ACC-REVIEW-RIGHT
   quote: |-
     The covered entity must provide a timely, written denial to the individual, in accordance with paragraph (b)(2) of this section. The denial must be in plain language and contain:
 
@@ -368,7 +451,10 @@
   last_checked: 2026-12-19
   notes: >-
     Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
-    (e)(2).
+    (e)(2); this row is 164.524(d)(2) only. Related rows: the quote's (b)(2) is
+    ACC-DEADLINE and
+    ACC-EXTENSION; (a)(4) is ACC-REVIEW-RIGHT. The complaint procedures in
+    164.530(d) and 160.306 have no rows yet.
 
 - id: ACC-WHERE
   type: Regulation
@@ -388,7 +474,8 @@
   last_checked: 2026-12-19
   notes: >-
     Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
-    (e)(3) and adds a business-associate parenthetical.
+    (e)(3) and adds a business-associate parenthetical. Arises when access is
+    denied; scope is ACC-DENIAL-SCOPE.
 
 - id: ACC-REVIEW-PROCESS
   type: Regulation
@@ -403,6 +490,8 @@
     - GRD-ENDANGER
     - GRD-OTHER-PERSON
     - GRD-REPRESENTATIVE
+  related_rows:
+    - ACC-REVIEW-RIGHT
   quote: >-
     If the individual has requested a review of a denial under paragraph (a)(4)
     of this section, the covered entity must designate a licensed health care
@@ -423,4 +512,6 @@
   last_checked: 2026-12-19
   notes: >-
     Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
-    (e)(4).
+    (e)(4). Related rows: the quote's (a)(4) is ACC-REVIEW-RIGHT; its (a)(3)
+    is the three grounds in grounds_listed, kept because they limit what the
+    reviewer may decide.

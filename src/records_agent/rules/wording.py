@@ -20,7 +20,8 @@ def check_ground_ids(
 
     known = {ground.id for ground in grounds}
     for row in rows:
-        unknown = [gid for gid in row.grounds_listed if gid not in known]
+        listed = row.grounds_listed + row.grounds_listed_short
+        unknown = [gid for gid in listed if gid not in known]
         if unknown:
             raise RuleTableError(
                 f"{row.id} lists unknown denial grounds: {', '.join(unknown)}"
@@ -69,18 +70,23 @@ def cited_text(
 ) -> str:
     """Return the row's requirement, followed by its listed grounds as bullets.
 
+    Grounds in `grounds_listed` use their full `requirement`; grounds in
+    `grounds_listed_short` use their `short_requirement`.
+
     Raises RuleTableError if the row may not be cited on `day`, if a listed
     ground id does not exist, or if a listed ground may not be cited on `day`.
     """
 
     if not row.may_be_cited_on(day):
         raise RuleTableError(f"{row.id} may not be cited on {day.isoformat()}")
-    if not row.grounds_listed:
+    short = bool(row.grounds_listed_short)
+    ground_ids = row.grounds_listed_short if short else row.grounds_listed
+    if not ground_ids:
         return row.requirement
 
     by_id = {ground.id: ground for ground in grounds}
     bullets: list[str] = []
-    for ground_id in row.grounds_listed:
+    for ground_id in ground_ids:
         ground = by_id.get(ground_id)
         if ground is None:
             raise RuleTableError(
@@ -91,5 +97,6 @@ def cited_text(
                 f"{row.id} lists {ground_id}, which may not be cited on "
                 f"{day.isoformat()}"
             )
-        bullets.append(f"- {ground.requirement}")
+        wording = ground.short_requirement if short else ground.requirement
+        bullets.append(f"- {wording}")
     return row.requirement + "\n\n" + "\n".join(bullets)
