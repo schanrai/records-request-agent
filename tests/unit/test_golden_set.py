@@ -22,10 +22,23 @@ def _cases() -> list[dict[str, object]]:
     return raw
 
 
+def _case_id(case: dict[str, object], index: int) -> str:
+    if "id" not in case:
+        raise AssertionError(f"case at index {index} missing id")
+    raw_id = case["id"]
+    if isinstance(raw_id, int):
+        return str(raw_id)
+    if isinstance(raw_id, str) and raw_id.strip():
+        return raw_id.strip()
+    raise AssertionError(
+        f"case at index {index} id must be a non-empty string or integer, got {raw_id!r}"
+    )
+
+
 def test_every_case_declares_citation_scope_fields() -> None:
     for index, case in enumerate(_cases()):
         assert isinstance(case, dict), f"case {index} must be a mapping"
-        case_id = case.get("id", index)
+        case_id = _case_id(case, index)
         for field in (
             "expected_cited_rows",
             "related_rows_reviewed",
@@ -47,8 +60,9 @@ def _row_ids(case: dict[str, object], field: str) -> set[str]:
 
 
 def test_reviewed_only_must_not_overlap_cited_rows() -> None:
-    for case in _cases():
-        case_id = case["id"]
+    for index, case in enumerate(_cases()):
+        assert isinstance(case, dict), f"case {index} must be a mapping"
+        case_id = _case_id(case, index)
         cited = _row_ids(case, "expected_cited_rows")
         reviewed_only = _row_ids(case, "related_rows_reviewed_only")
         overlap = cited & reviewed_only
@@ -59,8 +73,9 @@ def test_reviewed_only_must_not_overlap_cited_rows() -> None:
 
 
 def test_reviewed_only_is_subset_of_related_rows_reviewed() -> None:
-    for case in _cases():
-        case_id = case["id"]
+    for index, case in enumerate(_cases()):
+        assert isinstance(case, dict), f"case {index} must be a mapping"
+        case_id = _case_id(case, index)
         reviewed = _row_ids(case, "related_rows_reviewed")
         reviewed_only = _row_ids(case, "related_rows_reviewed_only")
         extra = reviewed_only - reviewed
