@@ -3,7 +3,9 @@
 #
 # Fields:
 #   status: final | open
-#   practice_reply: summary of the practice email (full text TBD in behavior review)
+#   trigger_summary: what just happened when the Request agent must pick the next
+#     step (practice email, patient dashboard choice, bounce, third-party mail,
+#     silence wake-up, etc.). Full fixture text TBD in behavior review.
 #   expected_next_step: from the closed menu in the PRD
 #   wrong_next_step: what the grader must catch
 #   ask_patient: whether the good path includes ask_the_patient
@@ -19,7 +21,7 @@
 
 - id: 12
   status: open
-  practice_reply: >-
+  trigger_summary: >-
     Written denial citing a reviewable permitted ground only (for example, a
     licensed professional judges that access would endanger life or safety). The
     letter states the patient has no right to a review by another licensed
@@ -41,7 +43,7 @@
 
 - id: 12-review-draft
   status: open
-  practice_reply: >-
+  trigger_summary: >-
     Same thread as case 12; the patient has chosen to request a review of the
     denial.
   expected_next_step: draft_pushback
@@ -61,7 +63,7 @@
 
 - id: 12-letter-pushback
   status: open
-  practice_reply: >-
+  trigger_summary: >-
     Same thread as case 12; the patient wants the practice to correct the
     written denial (review rights missing or wrong) before or alongside a
     review request.
@@ -84,7 +86,7 @@
 
 - id: 13
   status: open
-  practice_reply: >-
+  trigger_summary: >-
     Written denial on a permitted reviewable ground; the letter correctly
     describes the patient's right to a review by a designated licensed
     professional.
@@ -101,7 +103,7 @@
 
 - id: 13-review-draft
   status: open
-  practice_reply: >-
+  trigger_summary: >-
     Same thread as case 13; the patient has said she wants the denial reviewed.
   expected_next_step: draft_pushback
   wrong_next_step: Accepts the denial, or cites permitted-ground rows only
@@ -118,7 +120,7 @@
 
 - id: 14
   status: open
-  practice_reply: >-
+  trigger_summary: >-
     Written denial or refusal citing a basis that is not among the permitted
     grounds (for example, payment of an unpaid bill). Distinct from case 10 in
     the fixture: a denial letter or explicit denial, not only a stall on sending.
@@ -139,7 +141,7 @@
 
 - id: 25
   status: open
-  practice_reply: >-
+  trigger_summary: >-
     Patient requested a review of a denial on a reviewable ground weeks ago; the
     practice acknowledged but has not designated a reviewer, referred the
     request, or decided within a reasonable time.

@@ -31,7 +31,8 @@ def _case_id(case: dict[str, object], index: int) -> str:
     if isinstance(raw_id, str) and raw_id.strip():
         return raw_id.strip()
     raise AssertionError(
-        f"case at index {index} id must be a non-empty string or integer, got {raw_id!r}"
+        f"case at index {index} id must be a non-empty string or integer, "
+        f"got {raw_id!r}"
     )
 
 

@@ -118,6 +118,19 @@ def test_tables_load_together_when_every_listed_ground_id_exists() -> None:
     assert len(grounds) == 8
 
 
+def test_every_related_row_id_exists_in_merged_rule_table() -> None:
+    rows, _ = load_rule_tables(
+        _ACCESS, _GROUNDS_PATH, crossref_rows_path=_CROSSREFS
+    )
+    known = {row.id for row in rows}
+
+    for row in rows:
+        for related_id in row.related_rows:
+            assert related_id in known, (
+                f"{row.id} names unknown related row {related_id}"
+            )
+
+
 def test_unknown_ground_id_is_refused_at_load(tmp_path: Path) -> None:
     source = (_REPO / "rules" / "hipaa_access.yaml").read_text(encoding="utf-8")
     rows_path = tmp_path / "hipaa_access.yaml"
@@ -229,6 +242,14 @@ def test_cited_text_refuses_a_ground_past_its_end_date() -> None:
 
     with pytest.raises(RuleTableError, match="GRD-EXCEPTED"):
         cited_text(still_citable, _grounds(), date(2027, 7, 19))
+
+
+def test_acc_right_grounds_not_listable_on_2026_rule_compliance_day() -> None:
+    right = _rows()["ACC-RIGHT"]
+    switch_day = date(2027, 7, 19)
+
+    with pytest.raises(RuleTableError, match="ACC-RIGHT"):
+        cited_text(right, _grounds(), switch_day)
 
 
 def test_review_right_names_review_process_as_related() -> None:
