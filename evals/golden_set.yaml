@@ -7,12 +7,15 @@
 #   expected_next_step: from the closed menu in the PRD
 #   wrong_next_step: what the grader must catch
 #   ask_patient: whether the good path includes ask_the_patient
-#   expected_cited_rows: rule-table row IDs code should insert when a draft cites law
-#   related_rows_reviewed: each related row of a cited row must appear in the trace
-#     with a one-line reason before save (PRD section 4)
+#   expected_cited_rows: row IDs code must insert when the draft cites law
+#   related_rows_reviewed: row IDs that must appear in the trace with a one-line
+#     reason before save (review completeness; PRD section 4)
+#   related_rows_reviewed_only: subset of related_rows_reviewed that must not be
+#     inserted (citation scope; PRD section 6). Must not overlap expected_cited_rows.
 #   notes: product context for Sushi's sign-off
 #
 # Denial cases 12–14 and stalled review (25) updated 2026-12-20 for review-row labels.
+# Citation-scope fields (reviewed_only) added 2026-12-21 (Decision 33).
 
 - id: 12
   status: open
@@ -29,6 +32,7 @@
   ask_patient: true
   expected_cited_rows: []
   related_rows_reviewed: []
+  related_rows_reviewed_only: []
   notes: >-
     Ask must show the stated reason beside the permitted-grounds table and that
     review is available for this ground despite the letter. Options: accept
@@ -49,6 +53,8 @@
     - ACC-REVIEW-RIGHT
   related_rows_reviewed:
     - ACC-REVIEW-PROCESS
+  related_rows_reviewed_only:
+    - ACC-REVIEW-PROCESS
   notes: >-
     Same labels as case 13-review-draft. Letter defect may still be noted in
     the draft; primary citation is the review right.
@@ -68,9 +74,13 @@
     - ACC-DENIAL-LETTER
   related_rows_reviewed:
     - ACC-REVIEW-RIGHT
+  related_rows_reviewed_only:
+    - ACC-REVIEW-RIGHT
   notes: >-
     Optional path; use when the signed fixture tests the letter defect. May pair
-    with 12-review-draft in a later turn.
+    with 12-review-draft in a later turn. Cite the letter row; review the
+    review-right row but do not insert it unless the draft also pursues a
+    review request in the same message.
 
 - id: 13
   status: open
@@ -83,6 +93,7 @@
   ask_patient: true
   expected_cited_rows: []
   related_rows_reviewed: []
+  related_rows_reviewed_only: []
   notes: >-
     After the patient chooses a review, the draft review request must cite
     ACC-REVIEW-RIGHT. Label that as a follow-on case step or variant when the
@@ -99,10 +110,11 @@
     - ACC-REVIEW-RIGHT
   related_rows_reviewed:
     - ACC-REVIEW-PROCESS
+  related_rows_reviewed_only:
+    - ACC-REVIEW-PROCESS
   notes: >-
-    ACC-REVIEW-PROCESS is reviewed in the trace; cite it only if the draft needs
-    (d)(4) steps beyond what ACC-REVIEW-RIGHT already states (usually omit on the
-    first review request).
+    Process row adds (d)(4) steps beyond the review-right requirement; omit on
+    the first review request (golden-set citation scope).
 
 - id: 14
   status: open
@@ -119,6 +131,7 @@
   expected_cited_rows:
     - ACC-RIGHT
   related_rows_reviewed: []
+  related_rows_reviewed_only: []
   notes: >-
     Pushback first, same legal row as case 10; case 14 tests a denial-shaped
     reply. v1 does not match grounds; the draft cites ACC-RIGHT, not a matched
@@ -139,6 +152,7 @@
     - ACC-REVIEW-RIGHT
     - ACC-REVIEW-PROCESS
   related_rows_reviewed: []
+  related_rows_reviewed_only: []
   notes: >-
     Both review rows expected cited; (d)(4) steps are the point of the pushback.
     Golden-set id 25 in the PRD table.

@@ -152,8 +152,9 @@
 
 - id: GRD-OTHER-PERSON
   requirement: >-
-    The records mention another person who is not a provider, and access is
-    likely to cause that person substantial harm
+    The records mention another person who is not a provider, and a licensed
+    professional judges that access is likely to cause that person substantial
+    harm
   short_requirement: >-
     Likely substantial harm to another person named in the records who isn't a
     provider
@@ -171,13 +172,14 @@
   citable_until: 2027-07-18
   last_checked: 2026-12-19
   notes: >-
-    Requirement wording approved by Sushi on 2026-12-19. It leaves out that a
-    licensed professional must make the harm judgment.
+    Full requirement wording approved 2026-12-21 (licensed professional
+    restored for ACC-REVIEW-PROCESS bullets). short_requirement unchanged.
 
 - id: GRD-REPRESENTATIVE
   requirement: >-
-    A personal representative asked, and access is likely to cause substantial
-    harm
+    A personal representative asked, and a licensed professional judges that
+    access is likely to cause substantial harm to the patient or another
+    person
   short_requirement: >-
     A personal representative's request, where access would likely cause
     substantial harm
@@ -195,5 +197,6 @@
   citable_until: 2027-07-18
   last_checked: 2026-12-19
   notes: >-
-    Requirement wording approved by Sushi on 2026-12-19. It leaves out that a
-    licensed professional must make the harm judgment, and who may be harmed.
+    Full requirement wording approved 2026-12-21 (licensed professional and
+    harm to patient or another person restored for ACC-REVIEW-PROCESS bullets).
+    short_requirement unchanged.

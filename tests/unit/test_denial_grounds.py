@@ -11,7 +11,6 @@ from pydantic import ValidationError
 from records_agent.exceptions import RuleTableError
 from records_agent.rules.load import (
     load_denial_grounds,
-    load_rule_rows,
     load_rule_tables,
 )
 from records_agent.rules.models import DenialGround, RuleRow
@@ -70,10 +69,11 @@ substantial harm"""
 _REVIEW_PROCESS_BULLETS = """\
 - A licensed professional judges that access is likely to endanger the life \
 or physical safety of the patient or someone else
-- The records mention another person who is not a provider, and access is \
-likely to cause that person substantial harm
-- A personal representative asked, and access is likely to cause substantial \
-harm"""
+- The records mention another person who is not a provider, and a licensed \
+professional judges that access is likely to cause that person substantial \
+harm
+- A personal representative asked, and a licensed professional judges that \
+access is likely to cause substantial harm to the patient or another person"""
 
 
 def _grounds() -> tuple[DenialGround, ...]:

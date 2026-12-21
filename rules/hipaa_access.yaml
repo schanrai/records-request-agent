@@ -316,7 +316,11 @@
   requirement: >-
     A practice must provide access as the patient asked, within the deadline.
     That includes arranging a convenient time and place for them to inspect the
-    records or collect a copy, or mailing the copy (for example on a USB drive) if they ask. It may discuss the scope, format and other details of the request with them, as needed to provide access on time.
+    records or collect a copy, or mailing a copy if they ask. Mailing a copy does
+    not mean paper only: it means sending the copy they asked for, including an
+    electronic copy (for example on portable media such as a USB drive). It
+    may discuss the scope, format and other details of the request with them,
+    as needed to provide access on time.
   related_rows:
     - ACC-DEADLINE
     - ACC-EXTENSION
@@ -339,7 +343,9 @@
     Revised by the 2013 Omnibus Rule (78 FR 5701). 2026 rule renumbers to
     (c)(3), explicitly includes electronic transmission such as email, and
     states that discussions do not extend the deadline. Related rows: the
-    quote's (b)(2) is ACC-DEADLINE and ACC-EXTENSION.
+    quote's (b)(2) is ACC-DEADLINE and ACC-EXTENSION. Requirement clarifies
+    that "mailing the copy" in the quote is not paper-only; electronic form when
+    requested is ACC-FORMAT-ELECTRONIC; portable media supplies are ACC-FEES.
 
 - id: ACC-FEES
   type: Regulation
