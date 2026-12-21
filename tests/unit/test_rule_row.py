@@ -222,6 +222,25 @@ def test_current_deadline_row_stops_being_citable_on_2026_compliance_date() -> N
     assert deadline.may_be_cited_on(date(2027, 7, 19)) is False
 
 
+def test_crossref_rule_quotes_are_verbatim_in_ecfr_excerpts() -> None:
+    repo = Path(__file__).parents[2]
+    rows = load_rule_rows(repo / "rules" / "hipaa_rule_crossrefs.yaml")
+    sources = {
+        "PRIV-COMPLAINT-PROCESS": repo / "reports" / "ecfr_45_cfr_164.530.txt",
+        "ENF-HHS-COMPLAINT": repo / "reports" / "ecfr_45_cfr_160.306.txt",
+    }
+
+    for row in rows:
+        path = sources[row.id]
+        excerpt = path.read_text(encoding="utf-8")
+        _, source_text = excerpt.split("----- source text -----", maxsplit=1)
+        assert "..." not in row.quote, f"{row.id} quote contains an ellipsis"
+        assert "\u2026" not in row.quote, f"{row.id} quote contains an ellipsis"
+        assert row.quote in source_text, (
+            f"{row.id} quote is missing from {path.name}"
+        )
+
+
 def test_invalid_row_in_a_file_names_the_index(tmp_path: Path) -> None:
     path = tmp_path / "rules.yaml"
     path.write_text("- requirement: only this\n", encoding="utf-8")

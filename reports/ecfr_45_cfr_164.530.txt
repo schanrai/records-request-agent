@@ -1,0 +1,9 @@
+Source excerpt: 45 CFR 164.530 (paragraph (d) only)
+Checked: 2026-12-20
+eCFR point-in-time date: 2026-12-17
+Page: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.530
+API: https://www.ecfr.gov/api/versioner/v1/full/2026-12-17/title-45.xml?part=164&section=164.530
+
+----- source text -----
+
+(d)(1) Standard: Complaints to the covered entity. A covered entity must provide a process for individuals to make complaints concerning the covered entity's policies and procedures required by this subpart and subpart D of this part or its compliance with such policies and procedures or the requirements of this subpart or subpart D of this part.

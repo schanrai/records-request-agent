@@ -1,0 +1,19 @@
+Source excerpt: 45 CFR 160.306
+Checked: 2026-12-20
+eCFR point-in-time date: 2026-12-17
+Page: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-160/subpart-C/section-160.306
+API: https://www.ecfr.gov/api/versioner/v1/full/2026-12-17/title-45.xml?part=160&section=160.306
+
+----- source text -----
+
+(a) Right to file a complaint. A person who believes a covered entity or business associate is not complying with the administrative simplification provisions may file a complaint with the Secretary.
+
+(b) Requirements for filing complaints. Complaints under this section must meet the following requirements:
+
+(1) A complaint must be filed in writing, either on paper or electronically.
+
+(2) A complaint must name the person that is the subject of the complaint and describe the acts or omissions believed to be in violation of the applicable administrative simplification provision(s).
+
+(3) A complaint must be filed within 180 days of when the complainant knew or should have known that the act or omission complained of occurred, unless this time limit is waived by the Secretary for good cause shown.
+
+(4) The Secretary may prescribe additional procedures for the filing of complaints, as well as the place and manner of filing, by notice in the Federal Register.

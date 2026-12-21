@@ -18,6 +18,9 @@ from records_agent.rules.models import DenialGround, RuleRow
 from records_agent.rules.wording import cited_text, rows_to_cite
 
 _REPO = Path(__file__).parents[2]
+_ACCESS = _REPO / "rules" / "hipaa_access.yaml"
+_GROUNDS_PATH = _REPO / "rules" / "denial_grounds.yaml"
+_CROSSREFS = _REPO / "rules" / "hipaa_rule_crossrefs.yaml"
 _DAY = date(2026, 12, 19)
 _ECFR = (
     "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/"
@@ -78,7 +81,7 @@ def _grounds() -> tuple[DenialGround, ...]:
 
 
 def _rows() -> dict[str, RuleRow]:
-    rows = load_rule_rows(_REPO / "rules" / "hipaa_access.yaml")
+    rows, _ = load_rule_tables(_ACCESS, _GROUNDS_PATH, crossref_rows_path=_CROSSREFS)
     return {row.id: row for row in rows}
 
 
@@ -108,11 +111,10 @@ def test_review_flag_follows_the_paragraph() -> None:
 
 def test_tables_load_together_when_every_listed_ground_id_exists() -> None:
     rows, grounds = load_rule_tables(
-        _REPO / "rules" / "hipaa_access.yaml",
-        _REPO / "rules" / "denial_grounds.yaml",
+        _ACCESS, _GROUNDS_PATH, crossref_rows_path=_CROSSREFS
     )
 
-    assert len(rows) == 17
+    assert len(rows) == 19
     assert len(grounds) == 8
 
 
@@ -129,7 +131,7 @@ def test_unknown_ground_id_is_refused_at_load(tmp_path: Path) -> None:
     )
 
     with pytest.raises(RuleTableError, match="GRD-NOT-A-GROUND"):
-        load_rule_tables(rows_path, _REPO / "rules" / "denial_grounds.yaml")
+        load_rule_tables(rows_path, _GROUNDS_PATH, crossref_rows_path=_CROSSREFS)
 
 
 def test_acc_right_lists_every_ground_in_short_wording() -> None:
@@ -178,7 +180,7 @@ def test_unknown_short_ground_id_is_refused_at_load(tmp_path: Path) -> None:
     )
 
     with pytest.raises(RuleTableError, match="GRD-NOT-A-GROUND"):
-        load_rule_tables(rows_path, _REPO / "rules" / "denial_grounds.yaml")
+        load_rule_tables(rows_path, _GROUNDS_PATH, crossref_rows_path=_CROSSREFS)
 
 
 def test_row_rejects_filling_both_ground_lists() -> None:
@@ -265,6 +267,16 @@ def test_denial_scope_names_the_d_implementation_rows() -> None:
     )
 
 
+def test_denial_letter_names_complaint_crossref_rows() -> None:
+    assert _rows()["ACC-DENIAL-LETTER"].related_rows == (
+        "ACC-DEADLINE",
+        "ACC-EXTENSION",
+        "ACC-REVIEW-RIGHT",
+        "PRIV-COMPLAINT-PROCESS",
+        "ENF-HHS-COMPLAINT",
+    )
+
+
 def test_citing_review_right_does_not_add_its_related_row() -> None:
     rows = tuple(_rows().values())
 
@@ -297,7 +309,7 @@ def test_unknown_related_row_is_refused_at_load(tmp_path: Path) -> None:
     )
 
     with pytest.raises(RuleTableError, match="ACC-NOT-A-ROW"):
-        load_rule_tables(rows_path, _REPO / "rules" / "denial_grounds.yaml")
+        load_rule_tables(rows_path, _GROUNDS_PATH, crossref_rows_path=_CROSSREFS)
 
 
 def test_row_rejects_naming_itself_as_related() -> None:

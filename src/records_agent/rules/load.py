@@ -30,11 +30,22 @@ def load_denial_grounds(path: Path) -> tuple[DenialGround, ...]:
 
 
 def load_rule_tables(
-    rows_path: Path, grounds_path: Path
+    rows_path: Path,
+    grounds_path: Path,
+    *,
+    crossref_rows_path: Path | None = None,
 ) -> tuple[tuple[RuleRow, ...], tuple[DenialGround, ...]]:
-    """Load both tables and refuse unknown ground ids or related rows."""
+    """Load access rows, optional cross-reference rows, and denial grounds.
+
+    ``hipaa_access.yaml`` is the main 164.524 table. Clauses elsewhere in the
+    CFR that 164.524 quotes cross-reference live in a second file (for example
+    ``hipaa_rule_crossrefs.yaml``); pass that path as ``crossref_rows_path`` so
+    ``related_rows`` validation sees every id.
+    """
 
     rows = load_rule_rows(rows_path)
+    if crossref_rows_path is not None:
+        rows = rows + load_rule_rows(crossref_rows_path)
     grounds = load_denial_grounds(grounds_path)
     check_ground_ids(rows, grounds)
     check_related_row_ids(rows)

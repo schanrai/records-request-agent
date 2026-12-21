@@ -435,6 +435,8 @@
     - ACC-DEADLINE
     - ACC-EXTENSION
     - ACC-REVIEW-RIGHT
+    - PRIV-COMPLAINT-PROCESS
+    - ENF-HHS-COMPLAINT
   quote: |-
     The covered entity must provide a timely, written denial to the individual, in accordance with paragraph (b)(2) of this section. The denial must be in plain language and contain:
 
@@ -453,8 +455,9 @@
     Original Privacy Rule (65 FR 82802 / 66 FR 12434). 2026 rule renumbers to
     (e)(2); this row is 164.524(d)(2) only. Related rows: the quote's (b)(2) is
     ACC-DEADLINE and
-    ACC-EXTENSION; (a)(4) is ACC-REVIEW-RIGHT. The complaint procedures in
-    164.530(d) and 160.306 have no rows yet.
+    ACC-EXTENSION; (a)(4) is ACC-REVIEW-RIGHT; 164.530(d) is
+    PRIV-COMPLAINT-PROCESS; 160.306 is ENF-HHS-COMPLAINT. Contact person at
+    164.530(a)(1)(ii) is covered in requirement only (no row).
 
 - id: ACC-WHERE
   type: Regulation

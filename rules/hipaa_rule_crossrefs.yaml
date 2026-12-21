@@ -1,0 +1,54 @@
+# Clauses outside 164.524 that 164.524 rows cross-reference, validated by
+# records_agent.rules.models.RuleRow. Loaded together with hipaa_access.yaml.
+#
+# Source excerpts under reports/ecfr_45_cfr_*.txt (eCFR as of 2026-12-17).
+
+- id: PRIV-COMPLAINT-PROCESS
+  type: Regulation
+  requirement: >-
+    A practice must give patients a way to complain about its privacy policies,
+    procedures and compliance with HIPAA privacy rules.
+  quote: >-
+    A covered entity must provide a process for individuals to make complaints
+    concerning the covered entity's policies and procedures required by this
+    subpart and subpart D of this part or its compliance with such policies and
+    procedures or the requirements of this subpart or subpart D of this part.
+  source_citation: 164.530(d)(1)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.530
+  effective_date: 2001-04-14
+  compliance_date: 2003-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-20
+  notes: >-
+    Quote is (d)(1) only. 164.524(d)(2)(iii) cross-refers to paragraph (d)
+    generally; (d)(2) documentation is not a separate row.
+
+- id: ENF-HHS-COMPLAINT
+  type: Regulation
+  requirement: >-
+    A patient who believes a practice is not following HIPAA may file a written
+    complaint with HHS. It must name the practice, describe what they believe
+    violated the rules, and usually be filed within 180 days of when they knew
+    or should have known about it.
+  quote: |-
+    (a) Right to file a complaint. A person who believes a covered entity or business associate is not complying with the administrative simplification provisions may file a complaint with the Secretary.
+
+    (b) Requirements for filing complaints. Complaints under this section must meet the following requirements:
+
+    (1) A complaint must be filed in writing, either on paper or electronically.
+
+    (2) A complaint must name the person that is the subject of the complaint and describe the acts or omissions believed to be in violation of the applicable administrative simplification provision(s).
+
+    (3) A complaint must be filed within 180 days of when the complainant knew or should have known that the act or omission complained of occurred, unless this time limit is waived by the Secretary for good cause shown.
+
+    (4) The Secretary may prescribe additional procedures for the filing of complaints, as well as the place and manner of filing, by notice in the Federal Register.
+  source_citation: 160.306(a)-(b)
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-160/subpart-C/section-160.306
+  effective_date: 2006-02-16
+  compliance_date: 2006-04-14
+  citable_until: 2027-07-18
+  last_checked: 2026-12-20
+  notes: >-
+    Quote is 160.306(a) and (b)(1)-(4) without the section number heading.
+    164.524(d)(2)(iii) points here. Investigation provisions at (c) are
+    omitted; they are not what the denial letter must describe.
