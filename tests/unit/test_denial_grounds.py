@@ -14,7 +14,13 @@ from records_agent.rules.load import (
     load_rule_tables,
 )
 from records_agent.rules.models import DenialGround, RuleRow
-from records_agent.rules.wording import cited_text, rows_to_cite
+from records_agent.rules.wording import (
+    cited_text,
+    grounds_shown,
+    rows_to_cite,
+    rows_to_review,
+    rules_shown,
+)
 
 _REPO = Path(__file__).parents[2]
 _ACCESS = _REPO / "rules" / "hipaa_access.yaml"
@@ -55,14 +61,15 @@ there. A practice may deny access only on these grounds, summarised here:
 
 - Psychotherapy notes, or information gathered for actual or expected legal \
 proceedings
-- Some requests from inmates
+- An inmate's request, where a copy would jeopardize health, safety, \
+security, custody or rehabilitation
 - Records from research still in progress, if the patient agreed to the pause
 - Records the Privacy Act allows to be withheld
 - Information from a confidential source who isn't a provider
 - A licensed professional judges that access would endanger someone's life or \
 safety
-- Likely substantial harm to another person named in the records who isn't a \
-provider
+- Likely substantial harm to the other person named in the records, not the \
+patient, and that person isn't a provider
 - A personal representative's request, where access would likely cause \
 substantial harm"""
 
@@ -70,8 +77,8 @@ _REVIEW_PROCESS_BULLETS = """\
 - A licensed professional judges that access is likely to endanger the life \
 or physical safety of the patient or someone else
 - The records mention another person who is not a provider, and a licensed \
-professional judges that access is likely to cause that person substantial \
-harm
+professional judges that access is likely to cause that other person \
+substantial harm. The harm is to that person, not to the patient.
 - A personal representative asked, and a licensed professional judges that \
 access is likely to cause substantial harm to the patient or another person"""
 
@@ -321,6 +328,42 @@ def test_rows_to_cite_refuses_an_unknown_row() -> None:
         rows_to_cite(["ACC-NOT-A-ROW"], tuple(_rows().values()))
 
 
+def test_rows_to_review_adds_related_rows_and_lists_each_row_once() -> None:
+    rows = tuple(_rows().values())
+
+    assert rows_to_review(["ACC-REVIEW-RIGHT"], rows) == (
+        "ACC-REVIEW-RIGHT",
+        "ACC-REVIEW-PROCESS",
+    )
+    assert rows_to_review(["ACC-REVIEW-RIGHT", "ACC-REVIEW-PROCESS"], rows) == (
+        "ACC-REVIEW-RIGHT",
+        "ACC-REVIEW-PROCESS",
+    )
+
+
+def test_rows_to_review_adds_only_the_rows_a_given_row_names() -> None:
+    rows = tuple(_rows().values())
+
+    assert rows_to_review(["ACC-DEADLINE"], rows) == (
+        "ACC-DEADLINE",
+        "ACC-EXTENSION",
+        "ACC-ACCESS-SCOPE",
+        "ACC-DENIAL-SCOPE",
+    )
+    assert rows_to_review(["ACC-FORMAT", "ACC-MANNER"], rows) == (
+        "ACC-FORMAT",
+        "ACC-MANNER",
+        "ACC-FORMAT-ELECTRONIC",
+        "ACC-DEADLINE",
+        "ACC-EXTENSION",
+    )
+
+
+def test_rows_to_review_refuses_an_unknown_row() -> None:
+    with pytest.raises(RuleTableError, match="ACC-NOT-A-ROW"):
+        rows_to_review(["ACC-NOT-A-ROW"], tuple(_rows().values()))
+
+
 def test_unknown_related_row_is_refused_at_load(tmp_path: Path) -> None:
     source = (_REPO / "rules" / "hipaa_access.yaml").read_text(encoding="utf-8")
     rows_path = tmp_path / "hipaa_access.yaml"
@@ -361,6 +404,27 @@ def test_row_rejects_a_repeated_short_ground_id() -> None:
                 "grounds_listed_short": ["GRD-INMATE", "GRD-INMATE"],
             }
         )
+
+
+def test_definitions_reach_the_agent_and_stay_out_of_emails() -> None:
+    rows, grounds = load_rule_tables(
+        _ACCESS, _GROUNDS_PATH, crossref_rows_path=_CROSSREFS
+    )
+    shown_grounds = {item.id: item for item in grounds_shown(grounds, _DAY)}
+    excepted = shown_grounds["GRD-EXCEPTED"]
+    assert "Mental health records as a whole are not" in excepted.definition
+    assert "Psychotherapy notes" not in next(
+        ground.notes for ground in grounds if ground.id == "GRD-EXCEPTED"
+    )
+    assert shown_grounds["GRD-ENDANGER"].definition == ""
+
+    right = next(row for row in rules_shown(rows, _DAY) if row.id == "ACC-RIGHT")
+    assert "Designated record set" in right.definition
+    email = cited_text(
+        next(row for row in rows if row.id == "ACC-RIGHT"), grounds, _DAY
+    )
+    assert "Designated record set" not in email
+    assert "counseling session" not in email
 
 
 def test_ground_rejects_an_unofficial_source() -> None:

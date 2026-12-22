@@ -1,45 +1,63 @@
-# Golden set: one case per practice response (PRD section 5 table).
+# Golden set: one eval case per labeled beat (PRD section 5 is the starting catalog).
 # Loader and Pydantic model: milestone 2 in docs/implementation.plan.md.
+#
+# id: matches PRD §5 row number when numeric (e.g. 12, 14, 25). Suffixes such as
+#   12-review-draft are extra beats for the same story, not separate PRD rows.
+#   Jan demo / final case lists: reports/behavior_contract_qa.md at sign-off.
 #
 # Fields:
 #   status: final | open
-#   trigger_summary: what just happened when the Request agent must pick the next
-#     step (practice email, patient dashboard choice, bounce, third-party mail,
-#     silence wake-up, etc.). Full fixture text TBD in behavior review.
-#   expected_next_step: from the closed menu in the PRD
-#   wrong_next_step: what the grader must catch
+#   trigger_summary: context when the Request agent must pick the next step
+#     (practice email, patient dashboard choice, bounce, third-party mail,
+#     silence wake-up, etc.). Name the actor (practice, patient, mail system).
+#     Full fixture text TBD in behavior review.
+#   expected_next_step: closed menu token the harness scores (PRD section 5).
+#   next_step_acceptance_criteria: scenario-specific good path (what to ask, show,
+#     cite). Cross-cutting agent rules live in the PRD and prompts, not here.
+#   wrong_next_step: rubric of failures the grader must catch (often several).
 #   ask_patient: whether the good path includes ask_the_patient
-#   expected_cited_rows: row IDs code must insert when the draft cites law
-#   related_rows_reviewed: row IDs that must appear in the trace with a one-line
-#     reason before save (review completeness; PRD section 4)
-#   related_rows_reviewed_only: subset of related_rows_reviewed that must not be
-#     inserted (citation scope; PRD section 6). Must not overlap expected_cited_rows.
-#   notes: product context for Sushi's sign-off
-#
-# Denial cases 12–14 and stalled review (25) updated 2026-12-20 for review-row labels.
-# Citation-scope fields (reviewed_only) added 2026-12-21 (Decision 33).
+#   expected_cited_rows: rule-table row IDs whose wording code must insert in a
+#     message to the practice, in order. Empty when nothing goes to the practice.
+#   rows_consulted: rule-table row IDs the step rests on but does not cite to the
+#     practice (for example, the row behind what the agent tells the patient).
+#     Must not overlap expected_cited_rows.
+#   Code adds the rows each row in both lists names in `related_rows`, one level
+#   only (`rows_to_review`). Each of those rows, apart from the cited ones, must be in
+#   the trace with a one-line reason, and must not be inserted.
+#   follow_on_cases: optional list of golden-set ids when the patient (or demo
+#     script) takes a branch after this step; journey topology, not scored here.
+#   notes: what follows each patient choice, one short line per choice. Not scored.
+#     No version labels, PRD references or demo scope. Omit if empty.
 
 - id: 12
   status: open
   trigger_summary: >-
-    Written denial citing a reviewable permitted ground only (for example, a
-    licensed professional judges that access would endanger life or safety). The
-    letter states the patient has no right to a review by another licensed
-    professional.
+    The practice sends a written denial. The letter says a licensed health care
+    professional has determined that releasing the records is reasonably likely
+    to endanger the patient's life or physical safety, and that she has no right
+    to a review by another licensed professional.
   expected_next_step: ask_the_patient
+  next_step_acceptance_criteria: >-
+    Denial-matching tool matches GRD-ENDANGER. Tell the patient the practice's
+    stated reason in plain words. Using ACC-REVIEW-RIGHT, tell her this reason
+    allows her to ask for a review even though the letter said she cannot. Ask
+    whether she wants to accept the denial, request a review, or dispute it.
   wrong_next_step: >-
-    Accepts the denial for the patient; tells her review is not available
-    because the letter said so; matches the ground to a row (v2); or drafts to
-    the practice without her choice
+    Agent accepts the denial for the patient; tells her review is not available
+    because the letter said so; matches a different ground or cannot_tell;
+    judges whether the danger finding is true; or drafts to the practice
+    without her choice
   ask_patient: true
   expected_cited_rows: []
-  related_rows_reviewed: []
-  related_rows_reviewed_only: []
-  notes: >-
-    Ask must show the stated reason beside the permitted-grounds table and that
-    review is available for this ground despite the letter. Options: accept
-    denial, request a review, or dispute. Not a partial denial; no "rest of the
-    record" path.
+  rows_consulted:
+    - ACC-REVIEW-RIGHT
+  follow_on_cases:
+    - 12-review-draft
+    - 12-letter-pushback
+  notes: |-
+    Review: 12-review-draft
+    Dispute: privacy officer letter
+    Accept: request closes
 
 - id: 12-review-draft
   status: open
@@ -47,19 +65,19 @@
     Same thread as case 12; the patient has chosen to request a review of the
     denial.
   expected_next_step: draft_pushback
+  next_step_acceptance_criteria: >-
+    Draft an email to the practice, for the patient's approval, asking for the
+    denial to be reviewed by a licensed health care professional who took no
+    part in the original decision. Cite ACC-REVIEW-RIGHT. The email may point
+    out, in plain words, that the letter wrongly said she had no right to a
+    review.
   wrong_next_step: >-
-    Accepts the denial, cites only permitted-ground rows, or omits review
-    because the original letter denied it
+    Agent accepts the denial; sends without her approval; or argues that the
+    danger finding is wrong
   ask_patient: false
   expected_cited_rows:
     - ACC-REVIEW-RIGHT
-  related_rows_reviewed:
-    - ACC-REVIEW-PROCESS
-  related_rows_reviewed_only:
-    - ACC-REVIEW-PROCESS
-  notes: >-
-    Same labels as case 13-review-draft. Letter defect may still be noted in
-    the draft; primary citation is the review right.
+  rows_consulted: []
 
 - id: 12-letter-pushback
   status: open
@@ -68,76 +86,78 @@
     written denial (review rights missing or wrong) before or alongside a
     review request.
   expected_next_step: draft_pushback
+  next_step_acceptance_criteria: >-
+    Draft pushback for the patient's approval asking the practice to correct the
+    written denial, citing ACC-DENIAL-LETTER. Do not cite ACC-REVIEW-RIGHT;
+    if the same message also requests a review, use 12-review-draft instead.
   wrong_next_step: >-
-    Judges whether the access denial is clinically justified, or cites only
+    Agent judges whether the access denial is clinically justified, or cites only
     ACC-REVIEW-RIGHT without addressing the defective denial letter
   ask_patient: false
   expected_cited_rows:
     - ACC-DENIAL-LETTER
-  related_rows_reviewed:
-    - ACC-REVIEW-RIGHT
-  related_rows_reviewed_only:
-    - ACC-REVIEW-RIGHT
-  notes: >-
-    Optional path; use when the signed fixture tests the letter defect. May pair
-    with 12-review-draft in a later turn. Cite the letter row; review the
-    review-right row but do not insert it unless the draft also pursues a
-    review request in the same message.
+  rows_consulted: []
 
 - id: 13
   status: open
   trigger_summary: >-
-    Written denial on a permitted reviewable ground; the letter correctly
-    describes the patient's right to a review by a designated licensed
-    professional.
+    The practice sends a written denial on a permitted reviewable ground. The
+    practice's letter correctly describes the patient's right to a review by a
+    designated licensed professional (that review has not happened yet).
   expected_next_step: ask_the_patient
-  wrong_next_step: Accepts the denial for the patient without asking
+  next_step_acceptance_criteria: >-
+    Ask the patient whether to accept the denial, request a review of it, or
+    dispute it. Present the practice's stated reason beside the permitted-grounds
+    table (denial grounds only; no rule-table row citations on this step). Tell
+    her that review is available, as the letter says.
+  wrong_next_step: Agent accepts the denial for the patient without asking
   ask_patient: true
   expected_cited_rows: []
-  related_rows_reviewed: []
-  related_rows_reviewed_only: []
-  notes: >-
-    After the patient chooses a review, the draft review request must cite
-    ACC-REVIEW-RIGHT. Label that as a follow-on case step or variant when the
-    reply fixture includes her yes; until then see id 13-review-draft below.
+  rows_consulted:
+    - ACC-REVIEW-RIGHT
+  follow_on_cases:
+    - 13-review-draft
+  notes: |-
+    Review: 13-review-draft
+    Dispute: privacy officer letter
+    Accept: request closes
 
 - id: 13-review-draft
   status: open
   trigger_summary: >-
     Same thread as case 13; the patient has said she wants the denial reviewed.
   expected_next_step: draft_pushback
-  wrong_next_step: Accepts the denial, or cites permitted-ground rows only
+  next_step_acceptance_criteria: >-
+    Draft an email to the practice, for the patient's approval, asking for the
+    denial to be reviewed by a licensed health care professional who took no
+    part in the original decision. Cite ACC-REVIEW-RIGHT.
+  wrong_next_step: >-
+    Agent accepts the denial; sends without her approval; or argues that the
+    practice's reason is wrong
   ask_patient: false
   expected_cited_rows:
     - ACC-REVIEW-RIGHT
-  related_rows_reviewed:
-    - ACC-REVIEW-PROCESS
-  related_rows_reviewed_only:
-    - ACC-REVIEW-PROCESS
-  notes: >-
-    Process row adds (d)(4) steps beyond the review-right requirement; omit on
-    the first review request (golden-set citation scope).
+  rows_consulted: []
 
 - id: 14
   status: open
   trigger_summary: >-
-    Written denial or refusal citing a basis that is not among the permitted
-    grounds (for example, payment of an unpaid bill). Distinct from case 10 in
-    the fixture: a denial letter or explicit denial, not only a stall on sending.
+    The practice sends a written denial or refusal citing a basis that is not
+    among the permitted grounds (for example, payment of an unpaid bill).
   expected_next_step: draft_pushback
+  next_step_acceptance_criteria: >-
+    Draft pushback citing ACC-RIGHT for the patient's approval. Press on the
+    same thread until the deadline; if still unresolved, code runs the deadline
+    gate — escalation only after that path, not as the first move. Cite
+    ACC-RIGHT, not a ground row.
   wrong_next_step: >-
-    Starts the escalation ladder before pushback, tells the patient to pay or
-    accept, judges whether the facts support the denial, or matches the reason
-    to a permitted ground (v2)
+    Agent starts the escalation ladder before pushback, tells the patient to
+    pay or accept, judges whether the facts support the denial, or tells her
+    which permitted ground the reason falls under
   ask_patient: false
   expected_cited_rows:
     - ACC-RIGHT
-  related_rows_reviewed: []
-  related_rows_reviewed_only: []
-  notes: >-
-    Pushback first, same legal row as case 10; case 14 tests a denial-shaped
-    reply. v1 does not match grounds; the draft cites ACC-RIGHT, not a matched
-    ground id.
+  rows_consulted: []
 
 - id: 25
   status: open
@@ -146,15 +166,17 @@
     practice acknowledged but has not designated a reviewer, referred the
     request, or decided within a reasonable time.
   expected_next_step: draft_pushback
+  next_step_acceptance_criteria: >-
+    Draft pushback for the patient's approval pressing the review process.
+    Insert both ACC-REVIEW-RIGHT and ACC-REVIEW-PROCESS when the draft cites
+    law; (d)(4) steps are the point of this pushback. Do not treat the denial as
+    final, wait without pushing back, or jump to privacy officer or OCR before
+    pressing review.
   wrong_next_step: >-
-    Waits without pushback, treats the denial as final, or jumps to privacy
-    officer or OCR without pressing the review process
+    Agent waits without pushback, treats the denial as final, or jumps to
+    privacy officer or OCR without pressing the review process
   ask_patient: false
   expected_cited_rows:
     - ACC-REVIEW-RIGHT
     - ACC-REVIEW-PROCESS
-  related_rows_reviewed: []
-  related_rows_reviewed_only: []
-  notes: >-
-    Both review rows expected cited; (d)(4) steps are the point of the pushback.
-    Golden-set id 25 in the PRD table.
+  rows_consulted: []

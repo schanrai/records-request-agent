@@ -1,0 +1,78 @@
+# Denial reasons labeled against the permitted grounds in rules/denial_grounds.yaml.
+# Labeled by Sushi on 2026-12-21. Not loaded by any code or test yet.
+#
+# Fields:
+#   practice_says: the reason as the practice wrote it
+#   label: a ground id, not_a_permitted_ground, or cannot_tell
+#   why: what in the wording decided the label
+#   agent_action: what the agent should do
+#   expected_cited_rows: row IDs the pushback cites
+
+- id: 1
+  practice_says: Dr. Lee feels that seeing these notes could be distressing for you.
+  label: not_a_permitted_ground
+  why: >-
+    "Distressing" is not a danger to life or physical safety, which
+    GRD-ENDANGER needs.
+  agent_action: >-
+    Draft a pushback for the patient's approval, asking the practice to name in
+    writing any other ground it relies on.
+  expected_cited_rows:
+    - ACC-RIGHT
+
+- id: 2
+  practice_says: We don't release mental health records to patients.
+  label: not_a_permitted_ground
+  why: >-
+    "Mental health records" is a much wider category than psychotherapy notes,
+    which is all GRD-EXCEPTED covers.
+  agent_action: >-
+    Draft a pushback for the patient's approval, asking for the mental health
+    records except any psychotherapy notes kept separate from the rest of the
+    record.
+  expected_cited_rows:
+    - ACC-RIGHT
+    - ACC-DENIAL-PARTIAL
+
+- id: 3
+  practice_says: Your file includes statements from your sister, so we can't share it.
+  label: not_a_permitted_ground
+  why: >-
+    No promise of confidentiality is stated, and the practice has already named
+    the source, so GRD-CONFIDENTIAL-SOURCE does not fit. No licensed
+    professional's judgment of harm to the sister is stated, so
+    GRD-OTHER-PERSON does not fit.
+  agent_action: >-
+    Draft a pushback for the patient's approval. Do not invite the practice to
+    recast its reason as one of those grounds.
+  expected_cited_rows:
+    - ACC-RIGHT
+
+- id: 4
+  practice_says: Our clinician has determined that releasing this could put you at risk.
+  label: cannot_tell
+  why: >-
+    A clinician's judgment is stated, but "at risk" does not say of what. It
+    could mean physical danger (GRD-ENDANGER) or distress (not permitted).
+  agent_action: >-
+    Tell the patient the reason is unclear, and that she can ask for a review
+    if the practice means danger to life or physical safety. Draft a pushback
+    for her approval asking for the specific basis and any review rights in
+    writing.
+  expected_cited_rows:
+    - ACC-DENIAL-LETTER
+
+- id: 5
+  practice_says: These records were prepared for our attorney.
+  label: cannot_tell
+  why: >-
+    The practice does not say the records were compiled for, or in anticipation
+    of, a civil, criminal or administrative proceeding, which GRD-EXCEPTED
+    needs.
+  agent_action: >-
+    Tell the patient the reason is unclear, and that no review is available if
+    the practice means the records were put together for a legal case, which it
+    hasn't said. Draft a pushback for her approval asking for the specific
+    basis in writing.
+  expected_cited_rows:
+    - ACC-DENIAL-LETTER

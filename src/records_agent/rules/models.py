@@ -24,6 +24,11 @@ wording. `grounds_listed_short` does the same with each ground's
 model is shown them alongside this row and decides whether a draft cites
 them too; code does not add them.
 
+`definition` is the plain-words meaning of a legal term the row or ground
+uses. The patient sees it beside the ground, and the agent is given it with
+the row or ground. Emails do not carry it. Empty means the wording already
+says the whole thing. `notes` is for us only and is not shown.
+
 `DenialGround` is one permitted ground for denying access, from
 `rules/denial_grounds.yaml`. Its `requirement` is the full plain-words
 bullet; `short_requirement` is the summarised bullet for rows that list every
@@ -106,6 +111,7 @@ class RuleRow(ImmutableModel):
     citable_until: date | None = None
     last_checked: date
     notes: str = ""
+    definition: str = ""
     grounds_listed: tuple[GroundId, ...] = ()
     grounds_listed_short: tuple[GroundId, ...] = ()
     related_rows: tuple[RuleId, ...] = ()
@@ -156,6 +162,7 @@ class DenialGround(ImmutableModel):
     citable_until: date | None = None
     last_checked: date
     notes: str = ""
+    definition: str = ""
 
     @model_validator(mode="after")
     def _dates_form_a_citable_window(self) -> Self:

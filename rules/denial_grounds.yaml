@@ -13,6 +13,12 @@
 #
 # review_available: false for 164.524(a)(2), true for (a)(3).
 #
+# `definition` is the plain-words meaning of a legal term the ground uses.
+# The patient sees it beside the ground, and the agent is given it with the
+# ground. Emails do not carry it. Omit it when the requirement already says
+# the whole ground. Source text: reports/definitions_source_text.txt.
+# `notes` is for us only (what the wording leaves out). Omit it when empty.
+#
 # All grounds: original Privacy Rule (65 FR 82802; dates corrected at
 # 66 FR 12434). The 2026 rule keeps them word for word apart from
 # punctuation; recheck before 2027-07-19.
@@ -37,12 +43,23 @@
   notes: >-
     The quote points to (a)(1); the requirement names the two exceptions
     (a)(1) lists.
+  definition: >-
+    Psychotherapy notes (164.501): a mental health professional's notes
+    documenting or analyzing what was said in a private, group, joint or
+    family counseling session, kept separate from the rest of the medical
+    record. They do not include medication prescription and monitoring,
+    session start and stop times, the type and frequency of treatment, test
+    results, or any summary of diagnosis, functional status, treatment plan,
+    symptoms, prognosis or progress. Mental health records as a whole are not
+    psychotherapy notes.
 
 - id: GRD-INMATE
   requirement: >-
     The patient is an inmate, and a copy would jeopardize health, safety,
     security, custody or rehabilitation
-  short_requirement: Some requests from inmates
+  short_requirement: >-
+    An inmate's request, where a copy would jeopardize health, safety,
+    security, custody or rehabilitation
   quote: >-
     A covered entity that is a correctional institution or a covered health
     care provider acting under the direction of the correctional institution
@@ -60,10 +77,13 @@
   citable_until: 2027-07-18
   last_checked: 2026-12-19
   notes: >-
-    Requirement wording approved by Sushi on 2026-12-19. It leaves out "of
-    other inmates" and the safety of staff and anyone transporting the inmate.
-    short_requirement names no condition, because any short list of them
-    would narrow the ground.
+    The requirement leaves out "of other inmates" and the safety of staff and
+    anyone transporting the inmate. short_requirement names all five risks,
+    because a partial list would narrow the ground.
+  definition: >-
+    Inmate (164.501): a person incarcerated in or otherwise confined to a
+    correctional institution. That includes jails, prisons, detention centers
+    and halfway houses run by or under contract to a government.
 
 - id: GRD-RESEARCH
   requirement: >-
@@ -87,9 +107,12 @@
   citable_until: 2027-07-18
   last_checked: 2026-12-19
   notes: >-
-    Requirement wording approved by Sushi on 2026-12-19. It leaves out that
-    the agreement was given when consenting, and that the practice told the
-    patient access returns when the research ends.
+    The requirement leaves out that the agreement was given when consenting,
+    and that the practice told the patient access returns when the research
+    ends.
+  definition: >-
+    Research (164.501): a systematic investigation designed to develop or
+    contribute to generalizable knowledge. Ordinary treatment is not research.
 
 - id: GRD-PRIVACY-ACT
   requirement: >-
@@ -107,7 +130,11 @@
   compliance_date: 2003-04-14
   citable_until: 2027-07-18
   last_checked: 2026-12-19
-  notes: Requirement wording approved by Sushi on 2026-12-19.
+  definition: >-
+    Privacy Act (5 U.S.C. 552a(a) and (m)): covers records about a person that
+    a federal agency controls and retrieves by name or other identifier,
+    including systems a contractor runs for the agency. A private practice's
+    own records are not normally covered.
 
 - id: GRD-CONFIDENTIAL-SOURCE
   requirement: >-
@@ -127,8 +154,11 @@
   citable_until: 2027-07-18
   last_checked: 2026-12-19
   notes: >-
-    Requirement wording approved by Sushi on 2026-12-19. short_requirement
-    leaves out that access must be likely to reveal the source.
+    short_requirement leaves out that access must be likely to reveal the
+    source.
+  definition: >-
+    Health care provider (160.103): a person or organization that furnishes,
+    bills for, or is paid for health care in the normal course of business.
 
 - id: GRD-ENDANGER
   requirement: >-
@@ -148,16 +178,15 @@
   compliance_date: 2003-04-14
   citable_until: 2027-07-18
   last_checked: 2026-12-19
-  notes: Requirement wording approved by Sushi on 2026-12-19.
 
 - id: GRD-OTHER-PERSON
   requirement: >-
     The records mention another person who is not a provider, and a licensed
-    professional judges that access is likely to cause that person substantial
-    harm
+    professional judges that access is likely to cause that other person
+    substantial harm. The harm is to that person, not to the patient.
   short_requirement: >-
-    Likely substantial harm to another person named in the records who isn't a
-    provider
+    Likely substantial harm to the other person named in the records, not the
+    patient, and that person isn't a provider
   quote: >-
     The protected health information makes reference to another person (unless
     such other person is a health care provider) and a licensed health care
@@ -171,9 +200,9 @@
   compliance_date: 2003-04-14
   citable_until: 2027-07-18
   last_checked: 2026-12-19
-  notes: >-
-    Full requirement wording approved 2026-12-21 (licensed professional
-    restored for ACC-REVIEW-PROCESS bullets). short_requirement unchanged.
+  definition: >-
+    Health care provider (160.103): a person or organization that furnishes,
+    bills for, or is paid for health care in the normal course of business.
 
 - id: GRD-REPRESENTATIVE
   requirement: >-
@@ -196,7 +225,9 @@
   compliance_date: 2003-04-14
   citable_until: 2027-07-18
   last_checked: 2026-12-19
-  notes: >-
-    Full requirement wording approved 2026-12-21 (licensed professional and
-    harm to patient or another person restored for ACC-REVIEW-PROCESS bullets).
-    short_requirement unchanged.
+  definition: >-
+    Personal representative (164.502(g)): someone with legal authority to make
+    health care decisions for the patient, such as a parent or guardian of a
+    minor, or to act for a patient who has died or their estate. Exceptions
+    apply, including for some care a minor consents to and for suspected
+    abuse.

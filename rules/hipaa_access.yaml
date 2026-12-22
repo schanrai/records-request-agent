@@ -4,7 +4,9 @@
 # Source excerpt: reports/ecfr_45_cfr_164.524.txt (eCFR as of 2026-12-17,
 # checked 2026-12-19). Every `quote` appears verbatim in that excerpt with no
 # ellipsis; it is not emailed. `requirement` is the text emails carry: plain
-# words, every limit the clause sets, no cross-references.
+# words, every limit the clause sets, no cross-references. `definition` is a
+# legal term the row uses, shown to the patient and given to the agent;
+# emails do not carry it.
 #
 # `grounds_listed` (default none) names, by id, the denial grounds from
 # rules/denial_grounds.yaml that code lists as bullets after the requirement,
@@ -60,6 +62,10 @@
     2065 (not a regulatory source) confirms an unpaid bill cannot bar access.
     2026 rule (91 FR 74965) updates phrasing/punctuation; recheck before
     2027-07-19.
+  definition: >-
+    Designated record set (164.501): for a provider, its medical and billing
+    records about patients, plus any other records used, in whole or in part,
+    to make decisions about them.
 
 - id: ACC-REVIEW-RIGHT
   type: Regulation
